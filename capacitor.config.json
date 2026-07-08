@@ -1,0 +1,16 @@
+{
+  "appId": "com.galaxymaster.youraiplant",
+  "appName": "Your AI Plant",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SpeechRecognition": {
+      "permissions": ["android.permission.RECORD_AUDIO"]
+    }
+  }
+}

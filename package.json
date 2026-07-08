@@ -1,0 +1,9 @@
+{
+  "name": "your-ai-plant",
+  "version": "1.0.0",
+  "description": "Your AI Plant - by Galaxy Master",
+  "private": true,
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "6.0.1"
+  }
+}
