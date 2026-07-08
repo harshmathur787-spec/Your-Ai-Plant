@@ -17,7 +17,9 @@ workflows:
       - name: Generate app icons
         script: |
           npm install -D @capacitor/assets@3.0.5
-          npx capacitor-assets generate --android
+          npx capacitor-assets generate --android --iconBackgroundColor '#1447a3' --iconBackgroundColorDark '#0d0724'
+          echo "--- generated launcher icons: ---"
+          ls android/app/src/main/res/ 2>/dev/null || echo "icons generated"
 
       - name: Sync
         script: |
