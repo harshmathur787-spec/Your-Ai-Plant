@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.9s</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.9u</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -649,17 +649,21 @@ const SAVE_KEY='aiplant_save_v1';
 const AI_ENDPOINT='https://plantchat.harsh-mathur787.workers.dev';
 const CLOUD_VOICE=true;
 window._voiceDbg=true;  /* TEST: show why voice fails; remove before release */
-const STT_LANG='auto';   /* speech-recognition language:
-                            'auto'  = hi-IN if device knows Hindi / Indian timezone, else device lang
-                            'hi-IN' = force Hindi+Hinglish recognition
-                            'en-US' = force English */
+/* Speech-to-text language. DEFAULT = English so spoken English transcribes as English
+   (forcing hi-IN made English speech come out as Devanagari, e.g. "व्हाट इस योर नेम").
+   Users can switch to Hindi via the 🎤 language toggle if they want to speak Hindi. */
 function sttLang(){
-  if(STT_LANG!=='auto')return STT_LANG;
-  try{
-    if((navigator.languages||[]).some(l=>/^hi/i.test(l)))return 'hi-IN';
-    if(/Calcutta|Kolkata/i.test(Intl.DateTimeFormat().resolvedOptions().timeZone||''))return 'hi-IN';
-  }catch(e){}
-  return (navigator.language&&navigator.language.length>=2)?navigator.language:'en-US';
+  const pick=(typeof G!=='undefined'&&G&&G.voiceInLang)||'en-IN';
+  return pick;
+}
+function toggleVoiceLang(){
+  if(!G)return;
+  const order=['en-IN','hi-IN'];
+  const cur=G.voiceInLang||'en-IN';
+  G.voiceInLang=order[(order.indexOf(cur)+1)%order.length];
+  save();
+  const nm=G.voiceInLang==='hi-IN'?'हिन्दी / Hindi':'English';
+  toast('🎤 Voice input language: '+nm);
 }
 /* audio never plays while the app is hidden */
 document.addEventListener('visibilitychange',()=>{
@@ -1877,7 +1881,7 @@ function freshState(seed,name,pers){
     streak:0, lastLogin:'', lastDaily:'',
     stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0,dCleans:0},
     mem:{playerName:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
-    sound:true, music:true, greetedDay:''};
+    sound:true, music:true, greetedDay:'', voiceInLang:'en-IN'};
 }
 /* Local notifications: works once @capacitor/local-notifications is installed.
    Safely no-ops in the browser. */
@@ -6129,6 +6133,7 @@ function renderMore(){
     },'Cancel');
   });
   mk('🧠','AI Companion Pass',(chatActive()||voiceActive())?'Active — tap to manage':'Unlock unlimited chat & real voice','Open',()=>{closeSheet('moreSheet');openSheet('aipassSheet');});
+  mk('🎤','Voice Input Language',(G.voiceInLang==='hi-IN'?'हिन्दी / Hindi — tap to switch to English':'English — tap to switch to Hindi'),'Switch',()=>{toggleVoiceLang();renderMore();});
   mk('❓','How to Play','The full guide: care, weather, evolving, games & more','Open',()=>{closeSheet('moreSheet');openSheet('helpSheet');});
   mk('🏆','Awards','Achievements & milestone rewards','Open',()=>{closeSheet('moreSheet');openSheet('awardSheet');});
   mk('📖','Growth Journey','Timeline, diary & your Garden','Open',()=>{closeSheet('moreSheet');openSheet('journeySheet');});
@@ -6258,21 +6263,26 @@ async function cloudSpeak(txt,freeFlag){
   try{ if(window.SND&&SND.ensure)SND.ensure(); }catch(e){}
   const actx=window.SND&&SND.ctx;
   if(actx){
-    if(actx.state==='suspended'){try{await actx.resume();}catch(e){}}
-    /* base64 -> ArrayBuffer */
+    /* ALWAYS resume the context — it can auto-suspend after the first clip finishes,
+       which is exactly why a second voice would silently not play. */
+    if(actx.state!=='running'){try{await actx.resume();}catch(e){}}
+    /* stop/disconnect any previous source BEFORE decoding the new one */
+    if(curAudio){try{curAudio.stop&&curAudio.stop();curAudio.disconnect&&curAudio.disconnect();}catch(e){}
+      try{curAudio.pause&&curAudio.pause();}catch(e){} curAudio=null;}
+    talking=false;
+    /* base64 -> ArrayBuffer (fresh buffer each time; decodeAudioData may detach it) */
     const bin=atob(jj.audio);
     const len=bin.length;const buf=new Uint8Array(len);
     for(let i=0;i<len;i++)buf[i]=bin.charCodeAt(i);
     try{
-      const audioBuf=await actx.decodeAudioData(buf.buffer);
-      if(curAudio){try{curAudio.pause&&curAudio.pause();curAudio.stop&&curAudio.stop();}catch(e){}}
+      const audioBuf=await actx.decodeAudioData(buf.buffer.slice(0));
       const srcNode=actx.createBufferSource();
       srcNode.buffer=audioBuf;
       const vg=actx.createGain();vg.gain.value=1;
       srcNode.connect(vg);vg.connect(SND.master||actx.destination);
       curAudio=srcNode;
       talking=true;vState='speak';
-      srcNode.onended=()=>{talking=false;if(vState==='speak')vState='idle';};
+      srcNode.onended=()=>{talking=false;if(vState==='speak')vState='idle';try{srcNode.disconnect();}catch(e){}};
       srcNode.start(0);
       if(window._voiceDbg)toast('🔎 playing via Web Audio ✓');
       return;
