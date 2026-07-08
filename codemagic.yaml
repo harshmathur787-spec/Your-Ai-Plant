@@ -25,6 +25,17 @@ workflows:
         script: |
           npx cap sync android
 
+      - name: Ensure permissions in manifest
+        script: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          # INTERNET (for AI) and RECORD_AUDIO (for mic) — add if missing
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || \
+            sed -i 's|<manifest\(.*\)>|<manifest\1>\n    <uses-permission android:name="android.permission.INTERNET" />|' "$MANIFEST"
+          grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST" || \
+            sed -i 's|<manifest\(.*\)>|<manifest\1>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />|' "$MANIFEST"
+          echo "--- permissions in manifest ---"
+          grep 'uses-permission' "$MANIFEST"
+
       - name: Build Debug APK
         script: |
           cd android
