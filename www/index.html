@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.7y</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.7z</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -647,7 +647,7 @@ const SAVE_KEY='aiplant_save_v1';
    VedicEdge). POST {plant, memory, history, message} → {reply}. Leave ''
    to use the built-in offline personality engine only. */
 const AI_ENDPOINT='https://plantchat.harsh-mathur787.workers.dev';
-const CLOUD_VOICE=false;
+const CLOUD_VOICE=true;
 const STT_LANG='auto';   /* speech-recognition language:
                             'auto'  = hi-IN if device knows Hindi / Indian timezone, else device lang
                             'hi-IN' = force Hindi+Hinglish recognition
@@ -6051,19 +6051,21 @@ let voiceMode=false,recog=null,vState='idle',voiceBtnPos=null,talking=false;
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 let curAudio=null;
 async function cloudSpeak(txt){
+  /* request base64 JSON — survives native HTTP (CapacitorHttp) which mangles binary blobs */
   const res=await fetch(AI_ENDPOINT+'/tts',{method:'POST',
     headers:aiHeaders(),
-    body:JSON.stringify({text:txt,gender:G.gender||'f',pers:G.pers})});
+    body:JSON.stringify({text:txt,gender:G.gender||'f',pers:G.pers,json:true})});
   if(!res.ok)throw 0;
-  const ct=res.headers.get('Content-Type')||'';
-  if(!/audio/.test(ct)){
-    try{const jj=await res.json();if(jj&&jj.msg)toast('🎵 '+jj.msg);
-      if(jj&&jj.locked&&!voiceActive())setTimeout(()=>openSheet('aipassSheet'),500);}catch(e){}
+  const jj=await res.json();
+  if(!jj||!jj.ok||!jj.audio){
+    if(jj&&jj.msg)toast('🎵 '+jj.msg);
+    if(jj&&jj.locked&&!voiceActive())setTimeout(()=>openSheet('aipassSheet'),500);
     throw 0;
-  }                 /* worker returned a JSON error */
-  const blob=await res.blob();
+  }
+  /* decode base64 wav -> playable data URI (works on every device, no WebView TTS needed) */
+  const src='data:'+(jj.mime||'audio/wav')+';base64,'+jj.audio;
   if(curAudio){try{curAudio.pause();}catch(e){}}
-  const a=new Audio(URL.createObjectURL(blob));curAudio=a;
+  const a=new Audio(src);curAudio=a;
   a.onplay=()=>{talking=true;vState='speak';};
   a.onended=a.onerror=()=>{talking=false;if(vState==='speak')vState='idle';};
   await a.play();
