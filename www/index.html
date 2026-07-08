@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.7t</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.7v</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -2060,6 +2060,7 @@ function applyDecay(hours){
       if(G.health<=0)plantDie();
     }
   }
+  G._away={hrs:hours,need0:_h0,hp0:_hp0,ev0:_ev0,threat:_threat};
 }
 function plantDie(){
   if(G.dead)return;
@@ -4375,7 +4376,6 @@ function loop(t){
     parts.push({kind:'star',x:pf.x+rand(-46,46),y:pf.y-rand(0,30),
       vx:0,vy:-.7,life:.8,dec:.03,r:rand(2,3.4),ph:0});
   }
-  G._away={hrs:hours,need0:_h0,hp0:_hp0,ev0:_ev0,threat:_threat};
   if(G.spurtUntil&&Date.now()<G.spurtUntil){
     if(Math.random()<.12){const pp=plantPos();
       parts.push({kind:'star',x:pp.x+rand(-70,70),y:pp.y-rand(30,180),vx:0,vy:-.6,life:.9,dec:.02,r:rand(2,4),ph:0});}
@@ -4714,7 +4714,7 @@ async function aiFetch(msg){
     return r2;
   }catch(e){
     aiErr=(e&&e.name==='AbortError')?'timeout (12s)':
-      (location.protocol==='file:'?'no internet — you opened the file directly; use the hosted Chrome link or the installed app':'network blocked by this app/viewer — open the game in Chrome or the installed app');
+      ('fetch failed: '+(e&&e.name||'?')+' — '+(e&&e.message||String(e)).slice(0,120));
     console.warn('AI:',aiErr,e);
   }
   return null;
