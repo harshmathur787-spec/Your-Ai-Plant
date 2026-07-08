@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Doctor</title>
+<style>
+  body{font-family:-apple-system,sans-serif;background:#141a10;color:#f3ecd8;margin:0;padding:18px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:#9aa88a;font-size:12px;margin-bottom:14px;word-break:break-all}
+  .row{background:#1e2618;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .nm{font-weight:800;font-size:14px;margin-bottom:4px}
+  .st{font-weight:800;font-size:13px}
+  .ok{color:#8fd45f}.bad{color:#ff8a7a}.wait{color:#d9c98a}
+  .det{font-size:11.5px;color:#bcc8ac;margin-top:4px;word-break:break-all;white-space:pre-wrap}
+  .verdict{background:#2a3520;border-radius:14px;padding:14px;font-weight:800;font-size:14px;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>🩺 AI Connection Doctor</h1>
+<div class="sub" id="env"></div>
+<div id="rows"></div>
+<div class="verdict" id="verdict">Running checks…</div>
+<script>
+const EP='https://plantchat.harsh-mathur787.workers.dev';
+const rows=document.getElementById('rows');
+const R={};
+function row(id,nm){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<div class="nm">'+nm+'</div><div class="st wait" id="st_'+id+'">⏳ testing…</div><div class="det" id="det_'+id+'"></div>';
+  rows.appendChild(d);
+}
+function set(id,ok,msg,det){
+  R[id]=ok;
+  const s=document.getElementById('st_'+id);
+  s.className='st '+(ok?'ok':'bad');
+  s.textContent=(ok?'✅ PASS — ':'❌ FAIL — ')+msg;
+  if(det)document.getElementById('det_'+id).textContent=det;
+}
+document.getElementById('env').textContent=
+  'Endpoint: '+EP+'\n'+
+  'Page origin: '+location.protocol+'//'+(location.host||'(none — opened as a file)')+'\n'+
+  'Browser: '+navigator.userAgent.slice(0,80);
+
+row('net','1 · Internet reachable from this page');
+row('root','2 · Worker alive (GET /) + version check');
+row('opt','3 · CORS preflight (OPTIONS) — the old killer bug');
+row('post','4 · Real chat request (POST) — the exact game path');
+row('gem','5 · Gemini key end-to-end (GET /test)');
+
+async function main(){
+  /* 1: any internet at all? */
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),7000);
+    await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',signal:c.signal});
+    set('net',true,'this page CAN reach the internet');
+  }catch(e){
+    set('net',false,'NO internet from this page',
+      'You are inside a sandboxed viewer or offline. Open this page in real Chrome via a hosted https link.\n'+String(e));
+  }
+
+  /* 2: worker root + version */
+  try{
+    const r=await fetch(EP,{cache:'no-store'});
+    const j=await r.json();
+    const model=j.model||'?';
+    const v3=/gemini-3/.test(model);
+    set('root',true,'worker responded · model = '+model+(v3?' (v3.x deployed)':' ⚠️ OLD v2.x code deployed!'),JSON.stringify(j));
+    R.oldWorker=!v3;
+  }catch(e){
+    set('root',false,'worker unreachable from this page',String(e));
+  }
+
+  /* 3: preflight probe */
+  try{
+    const r=await fetch(EP,{method:'OPTIONS'});
+    set('opt',r.status===204||r.ok,'OPTIONS answered with status '+r.status,
+      r.status===204?'Preflight fix (v3.2) is live.':'Unusual status — but the browser accepted it.');
+  }catch(e){
+    set('opt',false,'preflight CRASHED — worker still has the old OPTIONS bug',
+      'Paste worker v3.2 (the one-line OPTIONS fix) and Deploy.\n'+String(e));
+  }
+
+  /* 4: real POST like the game sends */
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),10000);
+    const r=await fetch(EP,{method:'POST',signal:c.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:''})});
+    const j=await r.json().catch(()=>({}));
+    set('post',r.ok,'POST reached the worker · status '+r.status,JSON.stringify(j));
+  }catch(e){
+    set('post',false,'POST blocked before reaching the worker',
+      'This is exactly what the game experiences.\n'+String(e));
+  }
+
+  /* 5: Gemini end-to-end */
+  try{
+    const r=await fetch(EP+'/test',{cache:'no-store'});
+    const j=await r.json();
+    if(j.ok)set('gem',true,'Gemini replied!','“'+(j.reply||'').slice(0,120)+'”');
+    else set('gem',false,'worker fine, Gemini refused',(j.geminiError||j.error||JSON.stringify(j)).slice(0,300));
+  }catch(e){
+    set('gem',false,'/test route missing or unreachable',
+      'A very old worker (v2.1) has no /test route.\n'+String(e));
+  }
+
+  /* verdict */
+  const v=document.getElementById('verdict');
+  if(!R.net)v.textContent='🔒 VERDICT: this page has NO internet — you are still inside a sandboxed viewer, not Chrome. Open the hosted https link in the real Chrome app.';
+  else if(R.oldWorker||!R.opt||R.gem===false&&!R.opt)v.textContent='📮 VERDICT: your DEPLOYED WORKER is outdated. Open the Cloudflare worker editor, paste the full v3.2 code (or apply the one-line OPTIONS fix), press Deploy, then reload this page.';
+  else if(R.opt&&!R.post)v.textContent='🧱 VERDICT: preflight passes but POST is blocked — likely a security extension, DNS filter, or network firewall on this device/Wi-Fi. Try mobile data.';
+  else if(R.post&&R.gem===false)v.textContent='🔑 VERDICT: connection is PERFECT — the problem is the GEMINI KEY/billing. Read check 5\u2019s error text: it names the exact fix.';
+  else if(R.post&&R.gem)v.textContent='🎉 VERDICT: EVERYTHING WORKS. The AI path is fully healthy from this exact browser. Now open the game from this same host — the green “🧠 AI brain online” toast is guaranteed. If the game still falls back, the game file you uploaded is an old version — re-upload the latest.';
+  else v.textContent='🤔 Mixed results — screenshot this whole page and send it.';
+}
+main();
+</script>
+</body>
+</html>
