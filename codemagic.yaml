@@ -14,21 +14,6 @@ workflows:
         script: |
           npx cap add android
 
-      - name: Allow network to worker (fix Failed to fetch)
-        script: |
-          # Android WebView blocks external HTTPS fetch unless a network security config allows it
-          NSC_DIR="android/app/src/main/res/xml"
-          mkdir -p "$NSC_DIR"
-          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<network-security-config>' '  <base-config cleartextTrafficPermitted="true">' '    <trust-anchors>' '      <certificates src="system" />' '    </trust-anchors>' '  </base-config>' '</network-security-config>' > "$NSC_DIR/network_security_config.xml"
-          echo "--- wrote network_security_config.xml ---"
-          cat "$NSC_DIR/network_security_config.xml"
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "networkSecurityConfig" "$MANIFEST"; then
-            sed -i 's|<application |<application android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="true" |' "$MANIFEST"
-          fi
-          echo "--- manifest application line ---"
-          grep "<application" "$MANIFEST"
-
       - name: Generate app icons
         script: |
           npm install -D @capacitor/assets@3.0.5
