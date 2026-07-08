@@ -2,8 +2,17 @@
   "appId": "com.galaxymaster.youraiplant",
   "appName": "Your AI Plant",
   "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": [
+      "plantchat.harsh-mathur787.workers.dev",
+      "*.workers.dev",
+      "generativelanguage.googleapis.com"
+    ]
+  },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": true
   },
   "plugins": {
     "SpeechRecognition": {
