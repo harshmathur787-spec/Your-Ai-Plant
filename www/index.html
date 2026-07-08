@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.7w</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.7y</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -6154,7 +6154,10 @@ async function startListening(onResult,onEnd){
   const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
   if(cap){
     try{
-      if(cap.requestPermissions)await cap.requestPermissions().catch(()=>{});
+      if(cap.requestPermissions){
+        const pm=await cap.requestPermissions().catch(e=>({error:e}));
+        if(pm&&pm.error)toast('🎤 Mic permission issue — enable it in app settings');
+      }
       const av=cap.available?await cap.available().catch(()=>({available:true})):{available:true};
       if(av.available!==false){
         const r=await cap.start({language:lang,maxResults:1,partialResults:false,popup:false});
@@ -6166,12 +6169,16 @@ async function startListening(onResult,onEnd){
     }catch(e){onEnd&&onEnd();return true;}
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return false;
+  if(!SR){
+    /* no native plugin AND no web speech = tell the user plainly */
+    toast(cap?'🎤 Mic plugin present but unavailable — check RECORD_AUDIO permission':'🎤 No speech recognition on this device');
+    return false;
+  }
   recog=new SR();recog.lang=lang;recog.interimResults=false;
   recog.onresult=e=>{const t=(e.results[0][0].transcript||'').trim();if(t)onResult(t);};
   recog.onend=()=>{recog=null;onEnd&&onEnd();};
-  recog.onerror=recog.onend;
-  try{recog.start();}catch(e){recog=null;onEnd&&onEnd();}
+  recog.onerror=e=>{toast('🎤 Mic error: '+(e&&e.error||'unknown'));recog=null;onEnd&&onEnd();};
+  try{recog.start();}catch(e){toast('🎤 Could not start mic: '+(e&&e.message||e));recog=null;onEnd&&onEnd();}
   return true;
 }
 function stopListening(){
@@ -6245,8 +6252,15 @@ function renderChips(){
 $('voiceTgl').addEventListener('click',()=>{
   SND.play('tap');G.voiceOn=!G.voiceOn;
   $('voiceTgl').textContent=G.voiceOn?'🔊':'🔇';
-  toast(G.voiceOn?'🔊 '+G.name+' will speak replies aloud':'🔇 Voice replies off');
-  if(G.voiceOn)plantSpeak('Now you can hear me!');
+  if(G.voiceOn){
+    if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+      toast('⚠️ This device has no built-in voice engine. Cloud voice (Voice Pass) needed.');
+    } else {
+      const vc=(speechSynthesis.getVoices()||[]).length;
+      toast('🔊 '+G.name+' will speak replies'+(vc?'':' (loading voice…)'));
+      plantSpeak('Now you can hear me!');
+    }
+  } else toast('🔇 Voice replies off');
   save();
 });
 $('sendBtn').addEventListener('click',sendChat);
