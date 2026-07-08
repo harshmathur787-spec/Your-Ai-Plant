@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.9o</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.9p</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -6226,10 +6226,25 @@ async function cloudSpeak(txt){
   }catch(e){ if(window._voiceDbg)toast('🔎 voice fetch failed: '+(e&&e.message||e)); throw 0; }
   if(!res.ok){ if(window._voiceDbg)toast('🔎 voice HTTP '+res.status); throw 0; }
   let jj;
-  try{ jj=await res.json(); }
-  catch(e){ if(window._voiceDbg)toast('🔎 voice JSON parse failed (CapacitorHttp?)'); throw 0; }
+  try{
+    jj=await res.json();
+    /* CapacitorHttp quirk: sometimes the body arrives as a JSON string, not an object */
+    if(typeof jj==='string'){ try{ jj=JSON.parse(jj); }catch(e){} }
+  }
+  catch(e){
+    /* fallback: read as text then parse manually */
+    try{ const tx=await res.text(); jj=JSON.parse(tx); }
+    catch(e2){ if(window._voiceDbg)toast('🔎 voice JSON+text parse failed'); throw 0; }
+  }
   if(!jj||!jj.ok||!jj.audio){
-    if(window._voiceDbg)toast('🔎 no audio: '+(jj&&jj.locked?'LOCKED — need Voice Pass':jj&&jj.msg?jj.msg:'unknown'));
+    if(window._voiceDbg){
+      /* show what we actually got, so we can see how CapacitorHttp returned it */
+      const keys=jj?Object.keys(jj).join(','):'null';
+      const t=typeof jj;
+      toast('🔎 resp type='+t+' keys=['+keys+']');
+      if(jj&&jj.ok!==undefined)toast('🔎 ok='+jj.ok+' hasAudio='+(!!jj.audio));
+      if(typeof jj==='string')toast('🔎 got STRING (not parsed): '+jj.slice(0,60));
+    }
     if(jj&&jj.msg)toast('🎵 '+jj.msg);
     if(jj&&jj.locked&&!voiceActive())setTimeout(()=>openSheet('aipassSheet'),500);
     throw 0;
