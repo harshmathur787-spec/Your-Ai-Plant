@@ -1,15 +1,9 @@
 {
   "name": "your-ai-plant",
   "version": "1.0.0",
-  "description": "Your AI Plant - a virtual pet plant with a real AI mind",
+  "description": "Your AI Plant - by Galaxy Master",
   "private": true,
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor-community/speech-recognition": "^6.0.1"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.1.2",
-    "@capacitor/assets": "^3.0.5"
+    "@capacitor-community/speech-recognition": "6.0.1"
   }
 }

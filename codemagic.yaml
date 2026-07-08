@@ -1,35 +1,39 @@
 workflows:
-  android-debug-apk:
-    name: Your AI Plant - Debug APK
-    max_build_duration: 45
-    instance_type: mac_mini_m2
+  android-workflow:
+    name: Your AI Plant Android (Debug)
     environment:
-      node: 20.11.0
+      node: v22.0.0
       java: 17
     scripts:
-      - name: Install npm dependencies
+      - name: Setup project
         script: |
-          npm install
-      - name: Add Android platform if missing
+          # Pin Capacitor 6 — the speech-recognition plugin requires core ^6.0.0
+          npm install @capacitor/core@6.2.1 @capacitor/cli@6.2.1 @capacitor/android@6.2.1
+
+      - name: Add Android
         script: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-      - name: Generate app icons from assets/
+          npx cap add android
+
+      - name: Generate app icons
         script: |
-          npx @capacitor/assets generate --android --iconBackgroundColor '#1447a3' --iconBackgroundColorDark '#0d0724'
-      - name: Copy web assets & sync plugins
+          npm install -D @capacitor/assets@3.0.5
+          npx capacitor-assets generate --android
+
+      - name: Sync
         script: |
           npx cap sync android
-      - name: Make gradlew executable
-        script: |
-          chmod +x android/gradlew
-      - name: Build debug APK
+
+      - name: Build Debug APK
         script: |
           cd android
-          ./gradlew assembleDebug --stacktrace
+          chmod +x gradlew
+          export JAVA_HOME=$CM_JAVA_HOME
+          ./gradlew assembleDebug --no-daemon
+          find . -name "*.apk" -type f
+
     artifacts:
-      - android/app/build/outputs/**/*.apk
+      - android/app/build/outputs/apk/**/*.apk
+
     publishing:
       email:
         recipients:
