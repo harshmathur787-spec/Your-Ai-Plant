@@ -3,18 +3,12 @@
   "appName": "Your AI Plant",
   "webDir": "www",
   "server": {
-    "androidScheme": "https",
-    "cleartext": true,
-    "allowNavigation": [
-      "plantchat.harsh-mathur787.workers.dev",
-      "*.workers.dev",
-      "generativelanguage.googleapis.com"
-    ]
-  },
-  "android": {
-    "allowMixedContent": true
+    "androidScheme": "https"
   },
   "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
     "SpeechRecognition": {
       "permissions": ["android.permission.RECORD_AUDIO"]
     }
