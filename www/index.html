@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.9q</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.9s</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -2115,6 +2115,9 @@ function dayPhase(){
 }
 /* deterministic daily weather */
 function todayWeather(){
+  /* Welcome new players with gentle weather: the first 2 days are always clear/sunny
+     (a warm first impression). Full weather variety begins from day 3. */
+  try{ if(typeof G!=='undefined'&&G&&G.bornAt&&ageDays()<2) return 'clear'; }catch(e){}
   const h=hashStr(dayKey())%100;
   if(h<40)return 'clear';
   if(h<55)return 'rain';
@@ -4820,7 +4823,7 @@ function deviceId(){
 const chatActive=()=>Date.now()<(G.passUntil||0);
 const voiceActive=()=>Date.now()<(G.voiceUntil||0);
 function freeVoiceLeft(){ return G.freeVoiceDay!==dayKey(); }   /* 1 free device-voice use/day */
-function useFreeVoice(){ G.freeVoiceDay=dayKey(); save(); }
+function useFreeVoice(){ G.freeVoiceDay=dayKey(); window._freeVoiceThisReply=true; save(); }
 function aiHeaders(){
   const h={'Content-Type':'application/json','x-device-id':deviceId()};
   if(chatActive())h['x-chat-pass']='1';
@@ -6212,16 +6215,18 @@ $('coinPill').addEventListener('click',()=>toast('🪙 Earn coins by caring, que
 let voiceMode=false,recog=null,vState='idle',voiceBtnPos=null,talking=false;
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 let curAudio=null;
-async function cloudSpeak(txt){
+async function cloudSpeak(txt,freeFlag){
   /* speak a lean version: no emojis, trimmed length -> much faster synthesis */
   const spoken=txt.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2190-\u21FF\u2B00-\u2BFF]/gu,'')
     .replace(/\s{2,}/g,' ').trim().slice(0,180);
   vState='think';   /* show 'about to speak' during synthesis so the wait feels intentional */
   /* request base64 JSON — survives native HTTP (CapacitorHttp) which mangles binary blobs */
+  const hdrs=aiHeaders();
+  if(freeFlag)hdrs['x-free-voice']='1';   /* free daily voice — worker allows 1/day */
   let res;
   try{
     res=await fetch(AI_ENDPOINT+'/tts',{method:'POST',
-      headers:aiHeaders(),
+      headers:hdrs,
       body:JSON.stringify({text:spoken,gender:G.gender||'f',pers:G.pers,json:true})});
   }catch(e){ if(window._voiceDbg)toast('🔎 voice fetch failed: '+(e&&e.message||e)); throw 0; }
   if(!res.ok){ if(window._voiceDbg)toast('🔎 voice HTTP '+res.status); throw 0; }
@@ -6283,14 +6288,19 @@ async function cloudSpeak(txt){
   catch(e){ if(window._voiceDbg)toast('🔎 <audio> play blocked: '+(e&&e.name||e)); throw 0; }
 }
 function plantSpeak(txt){
-  /* Cloud voice (natural, needs Voice Pass) only if the pass is active.
-     Otherwise use device voice (free, instant, but silent in some Android WebViews). */
+  /* Paid Voice Pass: unlimited cloud voice. */
   if(CLOUD_VOICE&&AI_ENDPOINT&&voiceActive()){
-    if(window._voiceDbg)toast('🔎 trying CLOUD voice (Voice Pass active)');
-    cloudSpeak(txt).catch(()=>{if(window._voiceDbg)toast('🔎 cloud failed → device voice');deviceSpeak(txt);});
+    cloudSpeak(txt).catch(()=>deviceSpeak(txt));
     return;
   }
-  if(window._voiceDbg)toast('🔎 using DEVICE voice'+(voiceActive()?'':' (no Voice Pass → cloud skipped)'));
+  /* Free users' ONE daily voice: also use CLOUD voice (device voice is silent in Android WebView).
+     The worker enforces 1/day via the x-free-voice header. */
+  if(CLOUD_VOICE&&AI_ENDPOINT&&window._freeVoiceThisReply){
+    window._freeVoiceThisReply=false;
+    cloudSpeak(txt,true).catch(()=>deviceSpeak(txt));
+    return;
+  }
+  /* otherwise (no voice entitlement) fall back to device voice where it works (browser) */
   deviceSpeak(txt);
 }
 function deviceSpeak(txt){
