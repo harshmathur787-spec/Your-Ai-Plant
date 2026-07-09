@@ -271,7 +271,6 @@ input{font-family:inherit}
 .dockBtn[data-act=water] .ic{background:linear-gradient(180deg,#a8e0ff,#4f9fe0)}
 .dockBtn[data-act=sun] .ic{background:linear-gradient(180deg,#ffdf8a,#f0a03a)}
 .dockBtn[data-act=feed] .ic{background:linear-gradient(180deg,#b8f0d8,#4fae8f)}
-.dockBtn[data-act=clean] .ic{background:linear-gradient(180deg,#eaf6ff,#a0c8e8)}
 .dockBtn[data-act=chat] .ic{background:linear-gradient(180deg,#ffd0e0,#e88fb4)}
 .bdg{position:absolute;top:-7px;right:0;min-width:22px;background:#3d5c33;color:#fff;font-size:10.5px;
   font-weight:800;padding:2px 6px;border-radius:99px;border:2px solid #f7efdc;pointer-events:none}
@@ -365,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v10.1</div>
+  <div class="credit" id="verTag">Galaxy Master · v13.3</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -426,7 +425,6 @@ input{font-family:inherit}
     <button class="dockBtn" data-act="water"><span class="ic">💧</span><span class="lb">Water</span></button>
     <button class="dockBtn" data-act="sun"><span class="ic">☀️</span><span class="lb">Sunlight</span></button>
     <button class="dockBtn" data-act="feed"><span class="ic">🧪</span><span class="lb">Feed</span></button>
-    <button class="dockBtn" data-act="clean"><span class="ic">🫧</span><span class="lb">Clean</span></button>
     <button class="dockBtn" data-act="chat"><span class="ic">💬</span><span class="lb">Chat</span></button>
   </div>
   <div class="navBar">
@@ -484,8 +482,8 @@ input{font-family:inherit}
         <button class="gameCard" data-game="sun"><span class="lvB" id="lv_sun">Lv 1</span><span class="ic">☀️</span><div class="nm">Sun Catcher</div><div class="ds">Catch sunbeams, dodge clouds · Earn ☀️ Sun Rays</div></button>
         <button class="gameCard" data-game="rain"><span class="lvB" id="lv_rain">Lv 1</span><span class="ic">💧</span><div class="nm">Raindrop Rush</div><div class="ds">Tap the rain, avoid storm drops · Earn 💧 Water</div></button>
         <button class="gameCard" data-game="leaf"><span class="lvB" id="lv_leaf">Lv 1</span><span class="ic">🍃</span><div class="nm">Leaf Glide</div><div class="ds">Flap through branches, grab fireflies · Earn 🧪 Nutrients</div></button>
-        <button class="gameCard" data-game="memory"><span class="lvB" id="lv_memory">Lv 1</span><span class="ic">🌼</span><div class="nm">Memory Garden</div><div class="ds">Match flower pairs · Earn 🫧 Soap</div></button>
-        <button class="gameCard" data-game="pulse" style="grid-column:1/-1;border-color:#c9a3ff"><span class="lvB" id="lv_pulse">Lv 1</span><span class="ic">🌸</span><div class="nm">Bloom Pulse · HARD</div><div class="ds">Perfect-timing rings. Dodge thorns. Pure skill · Earn 🪙 Coins only</div></button>
+        <button class="gameCard" data-game="memory"><span class="lvB" id="lv_memory">Lv 1</span><span class="ic">🌼</span><div class="nm">Memory Garden</div><div class="ds">Match flower pairs · Earn 🪙 Coins</div></button>
+        <button class="gameCard" data-game="pulse" style="grid-column:1/-1;border-color:#c9a3ff"><span class="lvB" id="lv_pulse">Lv 1</span><span class="ic">🌸</span><div class="nm">Bloom Pulse · HARD</div><div class="ds">Perfect-timing rings. Dodge thorns · Earn 💧☀️🧪 ALL supplies</div></button>
         <button class="gameCard" data-game="daily" style="grid-column:1/-1"><span class="ic">🎁</span><div class="nm">Daily Gift</div><div class="ds">Claim your daily login reward</div></button>
       </div>
       <div class="obSub" style="margin-top:14px">Beat your current level to earn supplies — every level gets harder!</div>
@@ -502,6 +500,7 @@ input{font-family:inherit}
       <button class="xBtn" data-close="shopSheet">✕</button></div>
     <div class="tabRow">
       <button class="tabBtn on" data-tab="supplies">Supplies</button>
+      <button class="tabBtn" data-tab="weather">Weather</button>
       <button class="tabBtn" data-tab="pots">Pots</button>
     </div>
     <div class="sheetScroll" id="shopList"></div>
@@ -739,10 +738,10 @@ const PERS={
 /* ---------- shop ---------- */
 const POTS={
   clay:   {nm:'Terracotta Pot', ic:'🪴', cost:0,   c:['#c98f5f','#a8703f'], em:'❤'},
-  heart:  {nm:'Heart Glow Pot', ic:'💗', cost:60, c:['#e8a0b8','#c87090'], em:'❤'},
-  crystal:{nm:'Crystal Pot',    ic:'💠', cost:120, c:['#a8cfe8','#7fa8d0'], em:'✦'},
-  cyber:  {nm:'Neon Cyber Pot', ic:'🟩', cost:160, c:['#2f4e46','#1a2e2a'], em:'▲'},
-  gold:   {nm:'Golden Pot',     ic:'🏆', cost:250, c:['#f0c86a','#c89a30'], em:'★'},
+  heart:  {nm:'Heart Glow Pot', ic:'💗', cost:170, c:['#e8a0b8','#c87090'], em:'❤'},
+  crystal:{nm:'Crystal Pot',    ic:'💠', cost:340, c:['#a8cfe8','#7fa8d0'], em:'✦'},
+  cyber:  {nm:'Neon Cyber Pot', ic:'🟩', cost:450, c:['#2f4e46','#1a2e2a'], em:'▲'},
+  gold:   {nm:'Golden Pot',     ic:'🏆', cost:700, c:['#f0c86a','#c89a30'], em:'★'},
   nebula: {nm:'Nebula Pot',     ic:'🌌', cost:35, c:['#3a3468','#1c1840'], em:'✧', prem:1, fx:'nebula',
            desc:'Swirling galaxies in ceramic, with a glowing orbit ring'},
   koi:    {nm:'Porcelain Koi',  ic:'🐟', cost:30, c:['#f6f1e6','#d8cfc0'], em:'❋', prem:1, fx:'koi',
@@ -761,19 +760,17 @@ const ROOMS={
 const SUPPLY={
   water:{ic:'💧',nm:'Water',     game:'rain',  gameNm:'Raindrop Rush'},
   sun:  {ic:'☀️',nm:'Sun Rays',  game:'sun',   gameNm:'Sun Catcher'},
-  food: {ic:'🧪',nm:'Nutrients', game:'leaf',  gameNm:'Leaf Glide'},
-  clean:{ic:'🫧',nm:'Soap',      game:'memory',gameNm:'Memory Garden'}
+  food: {ic:'🧪',nm:'Nutrients', game:'leaf',  gameNm:'Leaf Glide'}
 };
-const INVMAP={water:'water',sun:'sun',feed:'food',clean:'clean'};
+const INVMAP={water:'water',sun:'sun',feed:'food'};
 const SUPPLY_SHOP={
-  waterPack:{nm:'Water Pack',    ic:'💧',cost:40, k:'water',amt:10,desc:'+10 water drops'},
-  sunPack:  {nm:'Sun Ray Pack',  ic:'☀️',cost:45, k:'sun',  amt:10,desc:'+10 sun rays'},
-  foodPack: {nm:'Nutrient Pack', ic:'🧪',cost:55, k:'food', amt:8, desc:'+8 nutrient vials'},
-  cleanPack:{nm:'Soap Pack',     ic:'🫧',cost:40, k:'clean',amt:8, desc:'+8 soap bubbles'},
-  bundle:   {nm:'Garden Bundle', ic:'🧺',cost:150,k:'all',  amt:8, desc:'+8 of everything!'},
-  medicine: {nm:'Plant Medicine', ic:'💊',cost:45, k:'med',  amt:1, desc:'Cures pests, +20 health'},
-  healthKit:{nm:'Health Kit',     ic:'🩹',cost:300,k:'hk',   amt:1, desc:'Restores health to 100% instantly'},
-  shield:   {nm:'Streak Shield',  ic:'🛡️',cost:70,k:'shd',  amt:1, desc:'Saves your streak if you miss one day'},
+  waterPack:{nm:'Water Pack',    ic:'💧',cost:85, k:'water',amt:10,desc:'+10 water drops'},
+  sunPack:  {nm:'Sun Ray Pack',  ic:'☀️',cost:95, k:'sun',  amt:10,desc:'+10 sun rays'},
+  foodPack: {nm:'Nutrient Pack', ic:'🧪',cost:115,k:'food', amt:8, desc:'+8 nutrient vials'},
+  bundle:   {nm:'Garden Bundle', ic:'🧺',cost:300,k:'all',  amt:8, desc:'+8 of everything!'},
+  medicine: {nm:'Plant Medicine', ic:'💊',cost:120,k:'med',  amt:1, desc:'Cures pests, +20 health'},
+  healthKit:{nm:'Health Kit',     ic:'🩹',cost:650,k:'hk',   amt:1, desc:'Restores health to 100% instantly'},
+  shield:   {nm:'Streak Shield',  ic:'🛡️',cost:160,k:'shd', amt:1, desc:'Saves your streak if you miss one day'},
   compost:  {nm:'Compost Barrel', ic:'♻️',cost:0,  k:'cmp',  amt:0, desc:'Convert 3 of any supply into 1 of another'}
 };
 function flashSup(k){
@@ -784,7 +781,16 @@ function flashSup(k){
   requestAnimationFrame(()=>{b.style.transition='transform .4s,background .4s';
     b.style.transform='';b.style.background='';});
 }
-function grantSupply(k,n){G.inv[k]=Math.min(99,G.inv[k]+n);flashSup(k);updateHUD();}
+/* Storage is finite. With a 99 cap a single grinding session banked a month of care,
+   which is what made day 110 a stroll. Surplus now spills — play when you NEED to. */
+const SUPPLY_CAP=14;
+function grantSupply(k,n){
+  const before=G.inv[k];
+  G.inv[k]=Math.min(SUPPLY_CAP,G.inv[k]+n);
+  const spilled=(before+n)-G.inv[k];
+  if(spilled>0&&before<SUPPLY_CAP)toast((SUPPLY[k]?SUPPLY[k].ic:'')+' Storage full — '+spilled+' spilled');
+  flashSup(k);updateHUD();
+}
 function regenSupplies(){
   const now=Date.now();if(!G.lastRegen)G.lastRegen=now;
   const per=240*60000;const n=Math.floor((now-G.lastRegen)/per);
@@ -792,13 +798,17 @@ function regenSupplies(){
     for(const k in G.inv)if(G.inv[k]<2)G.inv[k]=Math.min(2,G.inv[k]+n);}
 }
 function migrate(s){
-  if(!s.inv)s.inv={water:5,sun:4,food:3,clean:2};
-  for(const k in s.inv)s.inv[k]=Math.min(8,s.inv[k]);
+  if(!s.inv)s.inv={water:5,sun:4,food:3};
+  for(const k in s.inv)s.inv[k]=Math.min(14,s.inv[k]);
   if(!s.lastRegen)s.lastRegen=Date.now();
   if(s.playDay===undefined){s.playDay='';s.playsToday=0;}
   if(s.health===undefined){s.health=100;s.dead=false;}
   if(!s.gameLv)s.gameLv={sun:1,rain:1,leaf:1,memory:1};
   if(s.shelterDay===undefined){s.shelterDay='';s.wxOverride=null;s.shield=false;s.album={};}
+  if(!s.wxInv){s.wxInv={windy:0,snow:0,heat:0,storm:0};s.shelterHour=null;s.freeShelter='';}
+  if(s.shelterKind===undefined)s.shelterKind=null;
+  if(s.shelterRewarded===undefined)s.shelterRewarded='';
+  for(const k of ['windy','snow','heat','storm'])if(s.wxInv[k]===undefined)s.wxInv[k]=0;
   if(s.dayOff===undefined)s.dayOff=0;
   /* dev tools are gone — clear any residue they left in old saves */
   s.wxOverride=null;s.hourOff=0;s.dayOff=0;
@@ -937,8 +947,12 @@ let radioRect=null;
 function drawRadio(t){
   radioRect=null;
   if(!hasRadio())return;
-  const g2=careGeom(),x=g2.cx+g2.R*2.35,y=(typeof plantPos==='function'?plantPos().y:H*.7)-4;
+  const g2=careGeom();
   const w=64,h2=40;
+  /* R grows with the plant, so a fully-grown plant used to push the radio off
+     the right edge. Keep it on screen no matter how big the plant gets. */
+  const x=Math.min(g2.cx+g2.R*2.35, W-w/2-14);
+  const y=(typeof plantPos==='function'?plantPos().y:H*.7)-4;
   radioRect={x:x-w/2-8,y:y-h2-14,w:w+16,h:h2+20};
   ctx.save();
   ctx.fillStyle='rgba(0,0,0,.2)';
@@ -983,7 +997,8 @@ function drawGrowLight(t){
   lightRect=null;
   if(!hasLight()||dayPhase()!=='night')return;
   const g2=careGeom(),x=g2.cx,topY=8;
-  const ly=g2.headY-70;
+  /* headY rises as the plant grows; clamp so the lamp never leaves the screen */
+  const ly=Math.max(g2.headY-70, 56);
   ctx.save();
   /* soft magenta cone bathing the plant */
   let cone=ctx.createRadialGradient(x,ly,6,x,g2.bodyC,g2.R*3);
@@ -1347,16 +1362,16 @@ const SEED_APP={  /* need-decay multipliers: what each seed consumes */
   crystal:{sun:1.5,water:.6},
   fire:   {sun:1.6,water:.6},
   water:  {water:1.6,sun:.7},
-  sakura: {love:1.35,clean:1.2},
+  sakura: {love:1.35,water:1.2},
   galaxy: {energy:1.3,food:1.2},
-  cyber:  {food:1.5,clean:.7},
-  forest: {clean:1.45,food:.8}
+  cyber:  {food:1.5,sun:.7},
+  forest: {water:1.45,food:.8}
 };
 const SEED_HINT={
   leaf:'Balanced appetite',crystal:'Drinks sunlight, sips water',
   fire:'Craves sun, barely drinks',water:'Very thirsty, shade-happy',
   sakura:'Needs extra love & grooming',galaxy:'Hungry dreamer, naps a lot',
-  cyber:'Burns nutrients, self-cleaning',forest:'Gets mossy fast, light eater'
+  cyber:'Burns nutrients, shade-loving',forest:'Thirsty roots, light eater'
 };
 const GENDERS={
   m:{nm:'Male Mode',ic:'💙',orb:'linear-gradient(180deg,#9fd0f5,#5f95d8)',
@@ -1415,6 +1430,17 @@ function drawFruit(x,y,ripe,t,S){
 
 /* ---------- bond (friendship) ---------- */
 function bondNeed(l){return Math.round(60*Math.pow(l,1.3));}
+/* Occasionally the plant explains itself rather than just sulking. */
+let _sulkAt=0;
+function sulkLine(t){
+  if(!G||G.dead)return;
+  const gr=G.grudge||0;
+  if(gr<=40||t<_sulkAt)return;
+  _sulkAt=t+rand(45000,90000);
+  queueBubble(choice(gr>70
+    ?['You left me to wither. I haven\u2019t forgotten.','I was so thirsty, and you weren\u2019t here.','It hurt, being alone like that.']
+    :['I\u2019m still a little upset\u2026','Stay with me a while?','I missed you more than I can say.']));
+}
 function easeGrudge(n){
   if(G&&G.pers==='funny')n*=1.3;   /* laughs it off */
   const b=G.grudge||0;G.grudge=Math.max(0,b-n);
@@ -1437,7 +1463,7 @@ function addBond(n){
 /* ---------- plant requests ---------- */
 const REQ_META={
   water:{ic:'💧',txt:'I\u2019m thirsty!'},sun:{ic:'☀️',txt:'Craving sunshine!'},
-  food:{ic:'🧪',txt:'Snack time please?'},clean:{ic:'🫧',txt:'I feel dusty\u2026'},
+  food:{ic:'🧪',txt:'Snack time please?'},
   pet:{ic:'🤗',txt:'Pet me please!'},chat:{ic:'💬',txt:'Talk to me!'}
 };
 let nextReqAt=0;
@@ -1509,6 +1535,20 @@ function grantPass(kind){
 }
 function renderAIPass(){
   const L=$('aipassList');L.innerHTML='';
+  /* live Founding Voice seat counter — scarcity is real here, not a marketing trick */
+  if(!voiceActive()){
+    const banner=document.createElement('div');
+    banner.className='rowSub';
+    banner.style.cssText='text-align:center;padding:8px 10px;margin-bottom:6px;border-radius:12px;background:rgba(201,163,255,.14);font-weight:700;font-size:12.5px';
+    banner.textContent='🌟 Founding Voice — checking seats…';
+    L.appendChild(banner);
+    voiceSeatsLeft().then(st=>{
+      if(!st){banner.style.display='none';return;}
+      banner.textContent = st.remaining>0
+        ? '🌟 Founding Voice — only '+st.remaining+' of '+st.max+' seats left'
+        : '🌟 Founding Voice is full — more seats open as we grow';
+    }).catch(()=>{banner.style.display='none';});
+  }
   const card=(ic,ti,price,lines,active,statusMs,onBuy,accent)=>{
     const d=document.createElement('div');d.className='rowCard';
     d.style.cssText='flex-direction:column;align-items:stretch;gap:8px;border:2px solid '+(active?'#7fbf5a':accent||'#e6dcc0')+';padding:14px';
@@ -1542,10 +1582,41 @@ function renderAIPass(){
   note.textContent='Passes renew monthly · cancel anytime · free chats always included';
   L.appendChild(note);
 }
+/* Voice capacity is bounded by Gemini's TTS rate limit, so voice ships as a limited
+   Founding cohort. The worker owns the seat count — the client cannot fake one. */
+async function claimVoiceSeat(){
+  if(!AI_ENDPOINT)return {ok:true};
+  try{
+    const r=await fetch(AI_ENDPOINT+'/voice-claim',{method:'POST',headers:aiHeaders(),body:'{}'});
+    return await r.json();
+  }catch(e){ return {ok:false,error:1,msg:'Could not reach the garden — try again in a moment.'}; }
+}
+async function voiceSeatsLeft(){
+  if(!AI_ENDPOINT)return null;
+  try{ const r=await fetch(AI_ENDPOINT+'/voice-seats'); const j=await r.json();
+       return (j&&j.ok)?j:null; }catch(e){ return null; }
+}
 function confirmBuy(kind,nm,price){
+  const needsVoice=(kind==='voice'||kind==='bundle');
   /* TEST ONLY: instant grant. Real build routes through Google Play Billing. */
   showModal('🧠','Activate '+nm+'?',nm+' ('+price+') gives '+G.name+' a real AI mind. (Test build: activates instantly — real store will use Google Play.)',
-    'Activate',()=>grantPass(kind),'Maybe later');
+    'Activate',async()=>{
+      if(!needsVoice){grantPass(kind);return;}
+      toast('🎙️ Reserving your voice seat…');
+      const c=await claimVoiceSeat();
+      if(c&&c.ok){
+        grantPass(kind);
+        if(c.seat)toast('🌟 Founding Voice #'+c.seat+' — welcome!');
+        return;
+      }
+      if(c&&c.soldOut){
+        showModal('🎙️','Founding Voice is full',
+          'All '+(c.max||250)+' Founding Voice seats are taken right now. We open more as capacity grows — '+G.name+'\u2019s chat still works beautifully in the meantime. 💚',
+          'Get Chat Pass',()=>openSheet('aipassSheet'),'Close');
+        return;
+      }
+      toast('⚠️ '+((c&&c.msg)||'Could not reserve a seat — try again.'));
+    },'Maybe later');
 }
 function renderHelp(){
   const L=$('helpList');
@@ -1553,7 +1624,7 @@ function renderHelp(){
     '</div><div class="rowSub" style="padding:0 4px;line-height:1.55">'+body+'</div>';
   L.innerHTML=
   S('🌱','The Basics',
-    'Your plant is alive and needs daily care. The six meters at the bottom are its needs: 💧 Water, ☀️ Sunlight, 🧪 Nutrients, ❤️ Love, ⚡ Energy and 🫧 Clean. Use the big action buttons to fill them — each action uses one supply. Tap your plant gently to pet it (free love and bond!), and visit every day to keep your care streak growing. Evenings around sunset are golden hour: pets bond extra.')+
+    'Your plant is alive and needs daily care. The five meters at the bottom are its needs: 💧 Water, ☀️ Sunlight, 🧪 Nutrients, ❤️ Love and ⚡ Energy. Use the big action buttons to fill them — each action uses one supply. Tap your plant gently to pet it (free love and bond!), and visit every day to keep your care streak growing. Evenings around sunset are golden hour: pets bond extra.')+
   S('⏰','A Living World',
     'The room follows the real clock — mornings, sunsets and starry nights happen at true times, and your plant sleeps at night. Each day brings real weather. Watch the clock card: it shows today\u2019s weather and warns about threat windows like \u26c8\ufe0f 3pm\u20139pm. During a threat, an unprotected plant slowly loses health \u2014 tap the warning banner to build a protection (Windbreak, Rain Canopy or Shade Net) with coins before it starts. The clock also whispers tomorrow\u2019s forecast so you can stock up.')+
   S('🌸','Growing & Evolving',
@@ -1569,7 +1640,7 @@ function renderHelp(){
   S('🌳','The Garden & Generations',
     'When your companion reaches its final form, you may plant it in the Garden \u2014 a beautiful farewell ceremony where it takes its place forever, and a plaque preserves its story. Each generation you raise afterwards inherits an heirloom bonus: +10% XP and bonus starting supplies, stacking with every plant you\u2019ve loved. The Garden is your legacy. 💚');
 }
-function SUPPLY0name(k){return {water:'Water',sun:'Sunlight',food:'Nutrients',love:'Love',energy:'Energy',clean:'Cleanliness'}[k]||k;}
+function SUPPLY0name(k){return {water:'Water',sun:'Sunlight',food:'Nutrients',love:'Love',energy:'Energy'}[k]||k;}
 function showChatIntro(){
   showModal('💬','Chat with '+G.name,
     G.name+' can really talk with you — powered by real AI. You have 20 free messages a day.\n\nThe Chat Pass unlocks 150 heartfelt messages a day, and the Voice Pass lets you hear '+G.name+'\u2019s real voice. Try a free chat first and feel the difference!',
@@ -1765,8 +1836,7 @@ const NEEDS=[
   {k:'sun',  ic:'☀️',nm:'Sunlight', dec:2.4},
   {k:'food', ic:'🧪',nm:'Nutrients',dec:2.0},
   {k:'love', ic:'❤️',nm:'Love',     dec:1.6},
-  {k:'energy',ic:'⚡',nm:'Energy',  dec:1.4},
-  {k:'clean',ic:'🫧',nm:'Clean',    dec:1.1}
+  {k:'energy',ic:'⚡',nm:'Energy',  dec:1.4}
 ];
 
 /* ---------- achievements ---------- */
@@ -1800,8 +1870,8 @@ const QUEST_POOL=[
   {id:'qfeed2', nm:'Full course: feed 2×', ic:'🍽️',n:2, stat:'dFeeds', coin:18,xp:24},
   {id:'qpet',   nm:'Pet your plant 5×',    ic:'🫳',n:5, stat:'dPets',  coin:15,xp:20},
   {id:'qpet2',  nm:'Cuddle marathon: 12 pets',ic:'💞',n:12,stat:'dPets',coin:28,xp:32},
-  {id:'qclean', nm:'Clean the leaves',     ic:'🫧',n:1, stat:'dCleans',coin:10,xp:15},
-  {id:'qclean2',nm:'Spotless: clean 2×',   ic:'✨',n:2, stat:'dCleans',coin:18,xp:22}
+  {id:'qwater3',nm:'Water twice',          ic:'💧',n:2, stat:'dWaters',coin:12,xp:16},
+  {id:'qchat3', nm:'Say hello 3×',         ic:'💬',n:3, stat:'dChats', coin:14,xp:18}
 ];
 const WEEK_POOL=[
   {id:'wgames',nm:'Win-week: play 8 games',   ic:'🎮',n:8, key:'games', coin:80,sup:3},
@@ -1861,15 +1931,16 @@ function freshState(seed,name,pers){
   const now=Date.now();
   return {v:1, seed, name, pers, bornAt:now, lastSeen:now,
     xp:0, level:1, coins:50, stageIdx:0,
-    needs:{water:80,sun:80,food:80,love:90,energy:100,clean:90},
-    inv:{water:5,sun:4,food:3,clean:2}, lastRegen:now, playDay:'', playsToday:0,
+    needs:{water:80,sun:80,food:80,love:90,energy:100},
+    inv:{water:5,sun:4,food:3}, lastRegen:now, playDay:'', playsToday:0,
     health:100, dead:false, gameLv:{sun:1,rain:1,leaf:1,memory:1,pulse:1},
-    shelterDay:'', wxOverride:null, shield:false, album:{}, dayOff:0, fruitAt:0,
+    shelterDay:'', shelterKind:null, shelterHour:null, shelterRewarded:'', wxInv:{windy:0,snow:0,heat:0,storm:0}, freeShelter:'',
+    wxOverride:null, shield:false, album:{}, dayOff:0, fruitAt:0,
     voiceOn:false, diamonds:1000 /* TEST ONLY: ship value 6 */, acc:{hat:null,face:null,neck:null}, accOwned:{},
     growLightOwn:0, growLightUntil:0, radioOwn:0, radioUntil:0, gameDaily:{},
     lightStowed:0, radioStowed:0, radioOnSince:0, radioCoolUntil:0,
     chatPass:0, voicePass:0, passUntil:0, voiceUntil:0, freeVoiceDay:'', chatIntroSeen:0,
-    musicOn:false, fertUntil:0, fertChargeDays:0, ageBonus:0,
+    musicOn:false, fertUntil:0, fertChargeDays:0, ageBonus:0, prevStage:'', evolvedAt:0,
     dna:{tint:['#ffd97a','#8fd4f5','#f2a7c3','#c8a8f5','#a8f5c8'][Math.floor(Math.random()*5)],
       tintAmt:Math.random()*.22, eye:.88+Math.random()*.26,
       frk:Array.from({length:Math.floor(Math.random()*5)},()=>[Math.random()*1.4-.7,Math.random()*.5+.2]),
@@ -1881,7 +1952,7 @@ function freshState(seed,name,pers){
     owned:{pots:['clay'],rooms:['cozy'],minds:Object.keys(PERS).filter(k=>PERS[k].free)},
     ach:{}, quests:null, questDay:'',
     streak:0, lastLogin:'', lastDaily:'',
-    stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0,dCleans:0},
+    stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0},
     mem:{playerName:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
     sound:true, music:true, greetedDay:'',};
 }
@@ -1977,6 +2048,8 @@ function checkStage(force){
   if(ni>G.stageIdx){
     if(ni>=2&&!force){pendingEvo=ni;return;}
     pendingEvo=0;holdT0=0;
+    G.prevStage=STAGES[G.stageIdx].nm;   /* so it can say "I WAS a Young Plant" */
+    G.evolvedAt=Date.now();              /* ...and know its voice just changed */
     G.stageIdx=ni;const st=STAGES[ni];
     addDiamonds(1);
     if(ni>=6&&!G.variant){
@@ -1999,10 +2072,9 @@ function checkStage(force){
 /* ---------- needs decay / offline ---------- */
 function applyDecay(hours){
   hours=Math.min(hours,48);
-  const _h0={...G.needs},_hp0=G.health,_ev0=G.stageIdx;let _threat=false;
+  const _h0={...G.needs},_hp0=G.health,_ev0=G.stageIdx;let _threat=false,_pestRolls=0;
   const wx=todayWeather();
   const win=wxWindow();
-  const shelToday=G.shelterDay===dayKey();
   let hCur=((gameHour()-hours)%24+24)%24;
   let realCur=Date.now()-hours*3600000;
   /* chunked so health reacts to how long needs stayed critical */
@@ -2010,7 +2082,14 @@ function applyDecay(hours){
   while(left>0){
     const h=Math.min(left,1);left-=h;
     const nightCur=hCur>=22||hCur<6;
-    const thrActive=!!win&&!shelToday&&hCur>=win.s&&hCur<win.e;
+    /* Protection covers only the hours AFTER it went up — deploy late, take the hit.
+       During offline catch-up we must ask whether the shelter stood on the day being
+       REPLAYED, not today: deploy, close the app, return tomorrow, and the plant was
+       protected yesterday even though the shelter has since expired. */
+    const simKey=dayKey(new Date(realCur));
+    const protNow = (G.shelterDay===simKey) && (G.shelterKind===wx) &&
+                    (hCur>=((G.shelterHour==null)?0:G.shelterHour));
+    const thrActive=!!win&&!protNow&&hCur>=win.s&&hCur<win.e;
     if(thrActive)_threat=true;
     hCur=(hCur+h)%24;
     if(!G.dead){
@@ -2034,38 +2113,59 @@ function applyDecay(hours){
         if(wx==='clear'&&n.k==='sun')dec*=.7;
         if(wx==='snow'&&n.k==='sun')dec*=1.4;
         if(!shel){
-          if(wx==='windy'&&n.k==='clean')dec*=3;
           if(wx==='windy'&&n.k==='water')dec*=1.5;
-          if(wx==='storm'&&n.k==='clean')dec*=2;
           if(wx==='heat'&&n.k==='water')dec*=3;
         }
         G.needs[n.k]=clamp(G.needs[n.k]-h*dec,5,100);
       }
     }
-    if(wx==='rain'&&G.needs.water<80)G.needs.water=Math.min(80,G.needs.water+h*.8);
+    /* RAIN IS A GIFT, not a threat: it waters the plant for free. A Rain Canopy on a
+       storm day keeps the downpour off — and the free water with it. */
+    if(wx==='rain'&&G.needs.water<85)G.needs.water=Math.min(85,G.needs.water+h*3.2);
+    if(wx==='storm'&&!protNow&&G.needs.water<100)G.needs.water=Math.min(100,G.needs.water+h*6);
+
     if(!G.dead&&WX_THREAT[wx]&&thrActive){
-      const dmg=wx==='storm'?2.2:wx==='heat'?(G.needs.water<40?1.8:.8):1.2;
+      const dmg = wx==='storm' ? 2.2 :
+                  wx==='heat'  ? (G.needs.water<40?1.8:.8) :
+                  wx==='snow'  ? .9 : 1.2;
       G.health=clamp(G.health-h*dmg,0,100);
-      if(wx==='storm')G.needs.water=Math.min(100,G.needs.water+h*6); /* flooding */
       if(wx==='heat')G.needs.sun=Math.min(100,G.needs.sun+h*6);      /* scorching */
+      if(wx==='snow')G.needs.water=Math.max(5,G.needs.water-h*1.2);  /* frozen roots */
       if(G.health<=0)plantDie();
     }
-    if(!G.dead&&shelToday&&win&&hCur>=win.e&&!nightCur){
-      /* protection left up outside the threat blocks light */
-      G.needs.sun=clamp(G.needs.sun-h*3,5,100);
-      G.rad=clamp(G.rad-h*.7,0,100);
+    /* EVERY shelter has a price while it stands */
+    if(!G.dead&&protNow){
+      if(G.shelterKind==='heat'&&!nightCur){        /* the net blocks the sun */
+        G.needs.sun=clamp(G.needs.sun-h*3,5,100);
+        G.rad=clamp(G.rad-h*.7,0,100);
+      }
+      if(G.shelterKind==='snow'&&!nightCur)         /* glass dims the light */
+        G.needs.sun=clamp(G.needs.sun-h*1.6,5,100);
+    }
+    if(!G.dead&&G.shelterDay===simKey&&G.shelterKind!==wx&&win&&!nightCur){
+      /* the WRONG shelter still blocks light, and protects nothing */
+      G.needs.sun=clamp(G.needs.sun-h*1.5,5,100);
     }
     if(!G.dead){
       const core=(G.needs.water+G.needs.sun+G.needs.food)/3;
-      if(core<25)G.grudge=clamp((G.grudge||0)+h*(G.pers==='wise'?2.25:3),0,100);
-      else if(core>60)G.grudge=Math.max(0,(G.grudge||0)-h*1.2);
+      if(core<25)G.grudge=clamp((G.grudge||0)+h*(G.pers==='wise'?1.6:2.2),0,100);
+      else if(core>60)G.grudge=Math.max(0,(G.grudge||0)-h*2.8);   /* real care heals it */
+      else if(core>45)G.grudge=Math.max(0,(G.grudge||0)-h*0.9);   /* decent care helps a little */
       const infested=G.pests&&G.pests.length>0;
       if(core<30)G.rad=clamp(G.rad-h*.6,0,100);
       if(core<20)G.health=clamp(G.health-h*2.6,0,100);      /* ~1.6 days of neglect = death */
       else if(core<38)G.health=clamp(G.health-h*.8,0,100);
-      else if(core>55&&!infested)G.health=clamp(G.health+h*2,0,100);
+      else if(core<=55)G.health=clamp(G.health-h*.2,0,100);  /* dead zone: a plant could sit
+             at 12 health forever, cracked and spotted, neither dying nor healing. It drifts now. */
+      /* A great tree recovers faster than a sprout. Without this, the missed day that
+         costs a sapling 20 health costs the tree 45, and no routine survives stage 8. */
+      else G.health=clamp(G.health+h*2*(1+G.stageIdx*0.08)*(infested?0.5:1),0,100);
+      /* Pests used to block regeneration OUTRIGHT: one dip below 55 summoned bugs,
+         healing stopped, and the plant died no matter how well it was cared for.
+         They now halve recovery and bite — a setback, not a sentence. */
       if(infested)G.health=clamp(G.health-h*.5,0,100);
-      if(!infested&&G.health<55&&G.stageIdx>=2&&Math.random()<h*.25){
+      if(!infested&&G.health<55&&G.stageIdx>=2&&_pestRolls<2&&Math.random()<h*.12){
+        _pestRolls++;
         G.pests=[];const np=randi(1,3);
         for(let i=0;i<np;i++)G.pests.push({a:rand(0,TAU),ph:rand(0,TAU)});
         queueBubble('Something’s biting me! Get them off!');SND.play('sad');
@@ -2120,26 +2220,60 @@ function dayPhase(){
   return 'night';
 }
 /* deterministic daily weather */
+/* Days on the WEATHER calendar. Fast-forward moves dayKey() forward via G.dayOff,
+   so the young-plant rule has to move with it — otherwise ⏩ changes the date but
+   the weather stays locked on 'clear', which looks like the button is broken. */
+function calDays(){
+  try{ if(typeof G==='undefined'||!G||!G.bornAt)return 99;
+       return (Date.now()-G.bornAt)/86400000 + (G.dayOff||0); }catch(e){ return 99; }
+}
 function todayWeather(){
+  /* wxOverride was written to the save file, reset on load, and never once read.
+     It is exactly the test hook this game needed. TEST ONLY — remove before release. */
+  if(typeof G!=='undefined'&&G&&G.wxOverride)return G.wxOverride;
   /* Welcome new players with gentle weather: the first 2 days are always clear/sunny
      (a warm first impression). Full weather variety begins from day 3. */
-  try{ if(typeof G!=='undefined'&&G&&G.bornAt&&ageDays()<2) return 'clear'; }catch(e){}
-  const h=hashStr(dayKey())%100;
-  if(h<40)return 'clear';
-  if(h<55)return 'rain';
-  if(h<63)return 'snow';
-  if(h<70)return 'festival';
-  if(h<80)return 'windy';
-  if(h<88)return 'storm';
-  return 'heat';
+  if(calDays()<2) return 'clear';
+  return weatherFor(dayKey());
 }
-const WX_THREAT={windy:'💨 Windy',storm:'⛈️ Storm',heat:'🔥 Heatwave'};
-const PROTECT={windy:{nm:'Windbreak',ic:'🚧',cost:35},
-  storm:{nm:'Rain Canopy',ic:'☂️',cost:50},
-  heat:{nm:'Shade Net',ic:'⛱️',cost:40}};
+const WX_THREAT={windy:'💨 Windy',storm:'⛈️ Storm',heat:'🔥 Heatwave',snow:'❄️ Frost'};
+/* Protection is a CHOICE, not a tax: every item blocks the harm and costs
+   something else. Priced low because threats land on ~1 day in 3. */
+const PROTECT={
+  windy:{nm:'Windbreak',   ic:'🚧',cost:20,cure:'Blocks the gusts.',        cost2:'No downside — the starter shelter.'},
+  snow: {nm:'Frost Cloche',ic:'🔔',cost:25,cure:'Traps warmth inside.',     cost2:'Glass dims the light — sunlight drains.'},
+  heat: {nm:'Shade Net',   ic:'⛱️',cost:30,cure:'Cool shade all day.',      cost2:'Blocks the sun — sunlight drains.'},
+  storm:{nm:'Rain Canopy', ic:'☂️',cost:40,cure:'Keeps the downpour off.',  cost2:'Also keeps the free rainwater off.'}
+};
+const WX_KINDS=['windy','snow','heat','storm'];
+/* A sapling needs a small cloche; an Eternal tree needs a real canopy. Costs must
+   grow with the plant, or by level 20 protection is free and the choice is gone. */
+function wxCost(k){
+  const base=PROTECT[k].cost;
+  const tier=1+(G?G.stageIdx:0)*0.18;      /* stage 8 => 2.44x */
+  return Math.round(base*tier);
+}
+const WXNAME={clear:'Clear',rain:'Rain',snow:'Snow',festival:'Festival',windy:'Windy',storm:'Storm',heat:'Heatwave'};
 const WXICON={clear:'☀️',rain:'🌧️',snow:'❄️',festival:'🎉',windy:'💨',storm:'⛈️',heat:'🔥'};
-function weatherFor(key){const h=hashStr(key)%100;
+const WX_LIST=['clear','rain','snow','festival','windy','storm','heat'];
+function rawWeather(key){const h=hashStr(key)%100;
   return h<40?'clear':h<55?'rain':h<63?'snow':h<70?'festival':h<80?'windy':h<88?'storm':'heat';}
+function keyMinus(key,n){
+  const p=key.split('-').map(Number);
+  const d=new Date(p[0],p[1]-1,p[2]-n);
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+/* The raw table alone produced streaks of up to SEVEN identical days — a week of
+   unchanging sky. If a day would be the third in a row of the same weather, it is
+   deterministically rerolled to something else. Still stateless, still repeatable. */
+function weatherFor(key){
+  const w=rawWeather(key);
+  if(w===rawWeather(keyMinus(key,1)) && w===rawWeather(keyMinus(key,2))){
+    const alts=WX_LIST.filter(x=>x!==w);
+    return alts[hashStr(key+'x')%alts.length];
+  }
+  return w;
+}
 function wxWindow(key){
   key=key||dayKey();
   const w=key===dayKey()?todayWeather():weatherFor(key);
@@ -2147,58 +2281,152 @@ function wxWindow(key){
   const h=hashStr(key+'w');const s0=8+h%9,d=4+(h>>4)%4;
   return {w,s:s0,e:Math.min(s0+d,22)};
 }
+/* A snowy day is snowy all day — but the DANGER WINDOW is when it turns into a
+   blizzard. Weather now builds toward that peak and settles after it, so what you
+   see always matches what the clock says. 0.30 = a light dusting, 1.0 = the peak. */
+function wxIntensity(){
+  const win=wxWindow();
+  if(!win)return 1;                       /* gentle weathers are simply themselves */
+  const h=gameHour();
+  if(h>=win.s&&h<win.e)return 1;          /* the peak */
+  if(h<win.s){
+    const lead=Math.max(0,win.s-h);
+    if(lead>2)return 0.30;                /* early: a hint of what is coming */
+    const k=1-lead/2;                     /* eased, so it stays calm until it is close */
+    return 0.30+0.70*k*k;
+  }
+  const past=h-win.e;                     /* blowing itself out */
+  return Math.max(0.28,0.75-past*0.16);
+}
+/* What the peak is CALLED, so the label reads like weather, not like a timer. */
+const WX_PEAK={snow:'Blizzard',storm:'Thunderstorm',heat:'Scorching',windy:'Gale'};
 function isThreatActive(){
   const win=wxWindow();if(!win)return false;
   const h=gameHour();return h>=win.s&&h<win.e;
 }
 const fmtH=h=>((Math.floor(h)%12)||12)+(h<12?'am':'pm');
+/* Called each frame. When the danger window closes, the shelter has done its job:
+   the plant thanks you, and the item is gone. Insurance is spent whether or not
+   the storm touched you. */
+/* Plain-language forecast, so buying in advance is an informed decision. */
+function forecastLine(){
+  const w=todayWeather(), win=wxWindow();
+  const tw=tomorrowWeather();
+  let out='';
+  if(win) out='⚠️ '+(WXNAME[w]||w)+' today — danger from '+fmtH(win.s)+' to '+fmtH(win.e)+'.';
+  else if(w==='rain') out='🌧️ Rain today — free water for '+G.name+'.';
+  else out='🌤️ '+(WXNAME[w]||w)+' today — nothing to fear.';
+  if(WX_THREAT[tw]) out+='  Tomorrow: '+(WXNAME[tw]||tw)+' — stock up now.';
+  return out;
+}
+/* Nobody should lose a plant to a mechanic they have never met. The first time a
+   threat is on the way, the shelter for it is a gift, with an explanation. */
+function offerFirstShelter(){
+  if(!G||G.dead)return;
+  const w=todayWeather(), tw=tomorrowWeather();
+  const k=WX_THREAT[w]?w:(WX_THREAT[tw]?tw:null);
+  if(!k||G.freeShelter)return;
+  G.freeShelter=k;
+  G.wxInv[k]=(G.wxInv[k]||0)+1;
+  const pr=PROTECT[k];
+  save();
+  showModal(pr.ic,'A gift: '+pr.nm,
+    (WX_THREAT[w]?'A '+(WXNAME[w]||w).toLowerCase()+' is here today.':'A '+(WXNAME[tw]||tw).toLowerCase()+' is coming tomorrow.')+
+    '\n\nTap '+G.name+'\u2019s weather banner to put it up BEFORE the danger window opens. It shields '+G.name+' completely — but it is used up once the weather passes.\n\n'+
+    '✅ '+pr.cure+'\n⚠️ '+pr.cost2+'\n\nMore are in Shop → Weather.',
+    'Got it');
+}
+function wxUpkeep(){
+  if(!G||G.dead||!isSheltered())return;
+  const win=wxWindow();
+  if(!win||gameHour()<win.e)return;
+  const dk=dayKey();
+  if(G.shelterRewarded===dk)return;
+  G.shelterRewarded=dk;
+  const kind=G.shelterKind, pr=PROTECT[kind];
+  G.shelterDay='';G.shelterKind=null;G.shelterHour=null;shelRect=null;
+  if(kind===todayWeather()){
+    addBond(3);SND.play('sparkle');burst('heart',8);
+    toast((pr?pr.ic:'⛺')+' The danger has passed — '+G.name+' stayed safe. +3 bond');
+    queueBubble(choice(['You kept me safe. I won\u2019t forget that.','That was cosy. Thank you.','I felt looked after all day.']));
+  } else {
+    toast('⛺ Packed away — that shelter was for a different weather.');
+  }
+  save();updateHUD();
+}
 function removeShelter(){
   G.shelterDay='';G.shelterKind=null;
   SND.play('pop');toast('⛺ Protection packed away — sunlight restored!');
   queueBubble('Ahh, I can see the sky again!');save();
 }
 function tomorrowWeather(){
-  const d=new Date(Date.now()+86400000);
-  const h=hashStr(dayKey(d))%100;
-  return h<40?'clear':h<55?'rain':h<63?'snow':h<70?'festival':h<80?'windy':h<88?'storm':'heat';
+  /* Was a copy-paste of the threshold table (drift risk) and ignored the
+     first-two-days-clear rule, so the forecast could promise a storm that
+     arrived as sunshine. Now it asks the same source of truth. */
+  if(calDays()+1<2)return 'clear';
+  return weatherFor(dayKey(new Date(Date.now()+86400000)));
 }
 function isThreat(){return !!WX_THREAT[todayWeather()];}
 function isSheltered(){return G.shelterDay===dayKey();}
+/* A Shade Net does nothing in a storm. Reading the forecast is the skill. */
+function isProtected(){ return isSheltered() && G.shelterKind===todayWeather(); }
+function ownsShelter(k){ return (G.wxInv&&G.wxInv[k]||0)>0; }
+
 function deployShelter(){
   const wx=todayWeather(),pr=PROTECT[wx];
   if(!pr){toast('⛺ No protection needed today!');return;}
-  if(isSheltered())return;
-  if(G.coins<pr.cost){SND.play('fail');
-    toast(pr.ic+' '+pr.nm+' costs '+pr.cost+' 🪙 — play a mini game to earn coins!');return;}
-  G.coins-=pr.cost;
-  G.shelterDay=dayKey();G.shelterKind=wx;
-  SND.play('pop');burst('spark',10);
-  toast(pr.ic+' '+pr.nm+' deployed (-'+pr.cost+' 🪙)! '+G.name+' is protected today.');
-  queueBubble(wx==='heat'?'Ahh, sweet shade!':wx==='windy'?'The wind can\u2019t reach me now!':'I love the sound of rain on the canopy!');
+  if(isSheltered()){toast(pr.ic+' Already protecting '+G.name+'!');return;}
+  if(!ownsShelter(wx)){
+    SND.play('fail');
+    showModal(pr.ic,'No '+pr.nm+' in store',
+      'You have none left. Buy one from the Shop \u2192 Weather, then deploy it before the danger window opens.',
+      'Open Shop',()=>openShopTab('weather'),'Later');
+    return;
+  }
+  G.wxInv[wx]--;                       /* consumed on deploy — insurance costs even if unused */
+  G.shelterDay=dayKey();G.shelterKind=wx;G.shelterHour=gameHour();
+  SND.play('pop');burst('spark',12);
+  const win=wxWindow();
+  const late=win&&gameHour()>win.s;
+  toast(pr.ic+' '+pr.nm+' deployed! '+(late?'Late — some harm already done.':G.name+' is safe today.'));
+  queueBubble(wx==='heat'?'Ahh, sweet shade!':
+              wx==='windy'?'The wind can\u2019t reach me now!':
+              wx==='snow'?'So cosy in here!':'I love the sound of rain on the canopy!');
   save();updateHUD();
 }
 
 /* ---------- mood ---------- */
 let moodPulse={mood:'happy',until:0};
+/* computeMood() is called EVERY FRAME by drawPlant. Any Math.random() inside it is
+   re-rolled 60x a second, so the face snapped between two expressions ~12 times a
+   second — the plant appeared to shake its head. The result is now cached briefly,
+   and the coin-flip is gone: a grudge simply makes the plant lonely. */
+let _moodCache={m:null,until:0};
 function computeMood(){
   const now=Date.now();
   if(G.dead)return 'dead';
+  if(now<_moodCache.until&&_moodCache.m)return _moodCache.m;
+  const m=_computeMoodRaw(now);
+  _moodCache={m,until:now+600};
+  return m;
+}
+function _computeMoodRaw(now){
   if(G.health<38||(G.needs.water+G.needs.sun+G.needs.food)/3<30)return 'sick';
-  if((G.grudge||0)>60)return 'sad';
-  if((G.grudge||0)>30&&Math.random()<.85)return 'lonely';
+  if((G.grudge||0)>70)return 'sad';
+  if((G.grudge||0)>40)return 'lonely';
   if(sceneAnim.type==='sleep')return 'sleepy';
   if(now<moodPulse.until)return moodPulse.mood;
   const n=G.needs;
   if(n.energy<22)return 'sleepy';
   if(n.love<28)return 'lonely';
   if(n.water<22||n.food<22)return 'sad';
-  const avg=(n.water+n.sun+n.food+n.love+n.energy+n.clean)/6;
+  const avg=(n.water+n.sun+n.food+n.love+n.energy)/5;   /* soap removed: was /6 with an undefined term */
   if(avg>86)return 'excited';
   if(avg>68)return 'happy';
   if(avg>45)return 'curious';
   return 'sad';
 }
-function pulseMood(m,ms){moodPulse={mood:m,until:Date.now()+ms};}
+function pulseMood(m,ms){moodPulse={mood:m,until:Date.now()+ms};_moodCache.until=0;}   /* show it at once */
 const MOOD_META={
   happy:{ic:'😊',nm:'Happy'},excited:{ic:'🤩',nm:'Excited'},curious:{ic:'🧐',nm:'Curious'},
   sleepy:{ic:'😴',nm:'Sleepy'},lonely:{ic:'🥺',nm:'Lonely'},sad:{ic:'😢',nm:'Sad'},
@@ -2228,17 +2456,24 @@ function doAction(act){
   careFx={kind:act,t0:performance.now()};
   const overK={water:'water',feed:'food',sun:'sun'}[act];
   const over=overK&&G.needs[overK]>88&&Math.random()<.35;
+  const needKey=(act==='feed')?'food':act;                 /* which meter this relieves */
+  const needBefore=(G.needs[needKey]!==undefined)?G.needs[needKey]:100;
   const p=plantPos();
+  /* A sapling and an Eternal World Tree used to gain the SAME +30 from one watering,
+     while the tree lost 173 water a day against the sapling's 72. The old routine
+     silently stopped working around stage 7. Big plants take bigger gulps. */
+  const GULP=1+G.stageIdx*0.09;                 /* stage 8 => 1.72x */
+  const restore=(base)=>Math.round(base*GULP);
   if(act==='water'){
     const dewH=new Date().getHours(),dew=dewH>=6&&dewH<9;
-    G.needs.water=clamp(G.needs.water+(dew?45:30),0,100);
+    G.needs.water=clamp(G.needs.water+restore(dew?45:30),0,100);
     if(dew)popText(plantPos().x,plantPos().y-H*.26,'🌅 Morning dew 2×!','#bfe8ff');
     G.stats.waters++;G.stats.dWaters++;
     setAnim('drink');SND.play('water');burst('drop',9);
     queueBubble(chooseLine('water'));popText(p.x,p.y-H*.3,'-1 💧','#8fd4f5');
   }
   if(act==='sun'){
-    G.needs.sun=clamp(G.needs.sun+(todayWeather()==='clear'?38:30),0,100);
+    G.needs.sun=clamp(G.needs.sun+restore(todayWeather()==='clear'?38:30),0,100);
     G.stats.suns=(G.stats.suns||0)+1;
     setAnim('bask');SND.play('sparkle');burst('sun',8);
     queueBubble(chooseLine('sun'));popText(p.x,p.y-H*.3,'-1 ☀️','#ffd970');
@@ -2252,16 +2487,10 @@ function doAction(act){
       toast('🧪 Super nutrients absorbed — 2× growth for '+dur+' day'+(dur>1?'s':'')+'!');
       queueBubble('WHOA\u2026 I feel the energy in my roots!');setAnim('bounce');
     }
-    G.needs.food=clamp(G.needs.food+30,0,100);
+    G.needs.food=clamp(G.needs.food+restore(30),0,100);
     G.stats.feeds++;G.stats.dFeeds++;
     setAnim('eat');SND.play('pop');burst('spark',8);
     queueBubble(chooseLine('feed'));popText(p.x,p.y-H*.3,'-1 🧪','#a0e8c0');
-  }
-  if(act==='clean'){
-    G.needs.clean=clamp(G.needs.clean+34,0,100);
-    G.stats.cleans++;G.stats.dCleans++;
-    setAnim('giggle');SND.play('bubble');burst('bubble',10);
-    queueBubble(chooseLine('clean'));popText(p.x,p.y-H*.3,'-1 🫧','#cfe8ff');
   }
   if(over){
     G.health=clamp(G.health-8,0,100);pulseMood('sad',5000);SND.play('sad');
@@ -2271,7 +2500,11 @@ function doAction(act){
   }
   fulfillReq(act==='feed'?'food':act);
   addRad(.8);
-  if(!over&&G.health<100&&(!G.pests||!G.pests.length)){
+  /* Every tap used to heal +2.5, with no limit. Refilling three empty meters is nine
+     taps = +22.5 health in one session, while dying takes 60 hours of neglect. The
+     bar sat at 100 for 110 days. Now only the tap that RELIEVES a real need heals:
+     the meter must have been genuinely low before you acted. */
+  if(!over&&G.health<100&&(!G.pests||!G.pests.length)&&needBefore<40){
     G.health=clamp(G.health+2.5,0,100);
     popText(p.x+44,p.y-H*.30,'+♥','#8fd45f');
   }
@@ -2297,7 +2530,7 @@ function petPlant(){
   burst('heart',(G.bondLv>=5?9:5)+(G.pers==='cute'?4:0));SND.play('tap');
   pulseMood('playful',4000);
   const gh=new Date().getHours()+new Date().getMinutes()/60,golden=gh>=17&&gh<19.5;
-  easeGrudge(1.5);
+  easeGrudge(3.5);
   if(Date.now()-lastBondPet>30000){lastBondPet=Date.now();addBond((golden?3:2)+(G.pers==='cute'?1:0));
     if(golden)popText(plantPos().x,plantPos().y-H*.26,'🌇 Golden hour +Bond','#ffd0a0');}
   fulfillReq('pet');
@@ -2353,15 +2586,26 @@ const SND={
       case 'win':[659,784,988,1319].forEach((f,i)=>n(f,i*.1,.24,'triangle',.2));break;
     }
   },
-  /* gentle generative lullaby: I–vi–IV–V pads + pentatonic melody */
+  /* Gentle generative lullaby: I–vi–IV–V pads + pentatonic melody.
+
+     The timing here is deliberately NOT driven by setInterval's own clock.
+     setInterval runs on the main thread, so every heavy frame (weather shimmer,
+     rain on glass, lightning) delays it — and a bar scheduled only 80ms ahead
+     then plays late. That is heard as lag and swing.
+
+     Instead: a lookahead scheduler. The interval is just a heartbeat that asks
+     "what falls due in the next second?" and books it against the AudioContext's
+     own clock, which is rock-steady and independent of rendering. Notes are
+     committed to the audio hardware long before they sound. */
   startMusic(){
     if(this.musTimer)return;
     const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
     const pent=[523.3,587.3,659.3,784,880,1046.5];
-    const beat=.62;let bar=0;
-    this.musTimer=setInterval(()=>{
-      if(!this.ctx)return;if(G&&!G.music)return;
-      const t=this.ctx.currentTime+.08;
+    const beat=.62, barLen=beat*4;
+    const LOOKAHEAD=1.0;          /* seconds of music booked in advance */
+    let bar=0;
+    this.musNext=0;
+    const scheduleBar=(t)=>{
       const ch=chords[bar%4];
       ch.forEach(f=>{this.note(f,t,beat*3.6,'triangle',.045,this.musGain);
                      this.note(f*2,t,beat*3.4,'sine',.02,this.musGain);});
@@ -2372,7 +2616,19 @@ const SND={
         }
       }
       bar++;
-    },beat*4*1000);
+    };
+    this.musTimer=setInterval(()=>{
+      if(!this.ctx)return;
+      if(this.ctx.state!=='running')return;        /* tab backgrounded: don't pile up bars */
+      if(G&&!G.music)return;
+      const now=this.ctx.currentTime;
+      if(!this.musNext||this.musNext<now-barLen)   /* first run, or we fell far behind */
+        this.musNext=now+.10;                      /* resync rather than replay the past */
+      while(this.musNext<now+LOOKAHEAD){
+        scheduleBar(this.musNext);
+        this.musNext+=barLen;
+      }
+    },90);
   }
 };
 
@@ -2409,7 +2665,9 @@ function drawParts(dt){
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];
     p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;
-    if(p.kind==='drop')p.vy+=.04*dt*.06; else p.vy-=.005*dt*.06;
+    if(p.kind==='drop')p.vy+=.04*dt*.06;
+    else if(p.kind==='dead'){p.vy+=.012*dt*.06;p.x+=Math.sin(p.ph+p.life*6)*.5;}
+    else p.vy-=.005*dt*.06;
     p.life-=p.dec*dt*.06;
     if(p.life<=0){parts.splice(i,1);continue;}
     ctx.globalAlpha=Math.max(0,p.life);
@@ -2419,6 +2677,17 @@ function drawParts(dt){
     else if(p.kind==='drop'){ctx.fillStyle='#8fd4f5';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.5,p.r*.8,0,0,TAU);ctx.fill();}
     else if(p.kind==='bubble'){ctx.strokeStyle='#dff4ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.stroke();}
     else if(p.kind==='petal'){ctx.fillStyle='#ffc0d8';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.55,p.ph+p.life*3,0,TAU);ctx.fill();}
+    else if(p.kind==='dead'){
+      /* a dead leaf: brown, curled, tumbling as it falls */
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ph+(1-p.life)*5.2);
+      const g5=ctx.createLinearGradient(-p.r,0,p.r,0);
+      g5.addColorStop(0,'#6b4a22');g5.addColorStop(.55,'#8f6a30');g5.addColorStop(1,'#4e3616');
+      ctx.fillStyle=g5;
+      ctx.beginPath();ctx.ellipse(0,0,p.r,p.r*.42,0,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(50,34,14,.6)';ctx.lineWidth=.9;
+      ctx.beginPath();ctx.moveTo(-p.r,0);ctx.lineTo(p.r,0);ctx.stroke();
+      ctx.restore();
+    }
     else {ctx.fillStyle='#eaffd0';glowDot(p.x,p.y,p.r*.7,'#cfff9a');}
     ctx.globalAlpha=1;
   }
@@ -2441,7 +2710,12 @@ function seedEnv(){
   if(room==='galaxy')kind='stardust',n=34;
   for(let i=0;i<n;i++)env.push({kind,x:rand(0,1),y:rand(0,1),s:rand(.4,1),ph:rand(0,TAU)});
 }
+let _envWx='', _envRoom='';
 function drawEnv(t){
+  /* env was seeded once at startup and on room change only — so when the weather
+     turned, these particles kept falling as the previous weather. Re-seed on change. */
+  const _w=todayWeather(), _r=G?G.room:'cozy';
+  if(_w!==_envWx||_r!==_envRoom){_envWx=_w;_envRoom=_r;seedEnv();}
   for(const e of env){
     let x=e.x*W,y=e.y*H;
     if(e.kind==='rain'){e.y+=.012*e.s;e.x+=.0012;if(e.y>1){e.y=-.05;e.x=rand(0,1);}
@@ -2491,7 +2765,31 @@ function drawRoom(t){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   ctx.drawImage(roomCv,0,0);
   ctx.restore();
+  weatherTint(t);
+  roomWeatherFx(t);
   liveLights(t);
+}
+/* The light in a room changes with the weather outside. Drawn live (not baked into
+   the cached room) so it costs nothing and always matches the sky. */
+let winRect=null, roomFloorY=0;
+const WX_TINT={
+  snow:    ['rgba(198,216,235,',0.16],
+  rain:    ['rgba(120,145,170,',0.15],
+  storm:   ['rgba(70,86,110,',  0.22],
+  heat:    ['rgba(255,146,64,', 0.15],
+  windy:   ['rgba(150,168,158,',0.09],
+  festival:['rgba(190,120,235,',0.11]
+};
+function weatherTint(t){
+  const wx=todayWeather(), tn=WX_TINT[wx];
+  if(!tn)return;                       /* clear = no wash */
+  let a=tn[1]*(isProtected()?0.6:1)*wxIntensity();   /* softer when safe; builds to the peak */
+  if(wx==='storm')a+=Math.sin(t*.0012)*0.03;   /* light shifts under storm clouds */
+  if(wx==='heat') a+=Math.sin(t*.0008)*0.02;   /* still air, slowly baking */
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=tn[0]+Math.max(0,a).toFixed(3)+')';
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
 }
 function liveLights(t){
   if(!lightPts.length)return;
@@ -2870,6 +3168,7 @@ function renderRoom(){
   if(room==='sakura')fl=night?['#4a3038','#281a20']:['#d8a8a0','#a87468'];
   gr.addColorStop(0,fl[0]);gr.addColorStop(1,fl[1]);
   g.fillStyle=gr;g.fillRect(0,floorY,W,H-floorY);
+  roomFloorY=floorY;
   g.fillStyle='rgba(255,255,255,.10)';g.fillRect(0,floorY,W,2.5);
   if(room!=='forest'){
     g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=1;
@@ -2892,6 +3191,7 @@ function renderRoom(){
   }
   /* window */
   const wx=W*.60,wy=H*.09,ww=W*.32,wh=H*.32,r=16;
+  winRect={x:wx,y:wy,w:ww,h:wh,r:r};   /* live FX (rain on glass, frost, light shafts) need this */
   if(night){g.shadowColor='#8fb4e8';g.shadowBlur=26;}
   g.save();
   rrOn(g,wx,wy,ww,wh,r);g.clip();
@@ -2935,9 +3235,14 @@ function renderRoom(){
     g.lineTo(wx+ww,wy+wh*.78);g.lineTo(wx+ww,wy+wh);g.closePath();g.fill();
   } else {
   const wxNow=todayWeather();
+  /* every weather must colour the sky — snow, wind and festival were missing,
+     so it snowed against a clear blue sky. */
   const sky=(wxNow==='storm')?['#4a5668','#66748a']:
     (wxNow==='rain')?[mixc(SKY[ph][0],'#8a97a8',.5),mixc(SKY[ph][1],'#8a97a8',.5)]:
-    (wxNow==='heat')?[mixc(SKY[ph][0],'#ff8a4a',.35),mixc(SKY[ph][1],'#ffb47a',.3)]:
+    (wxNow==='heat')?[mixc(SKY[ph][0],'#ff7a34',.46),mixc(SKY[ph][1],'#ffe0b0',.55)]:
+    (wxNow==='snow')?[mixc(SKY[ph][0],'#c3ceda',.62),mixc(SKY[ph][1],'#e6edf4',.55)]:
+    (wxNow==='windy')?[mixc(SKY[ph][0],'#9fb0a8',.30),mixc(SKY[ph][1],'#bcc9be',.26)]:
+    (wxNow==='festival')?[mixc(SKY[ph][0],'#a06bd6',.30),mixc(SKY[ph][1],'#ffb3d9',.26)]:
     SKY[ph];
   gr=g.createLinearGradient(0,wy,0,wy+wh);
   gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);
@@ -2950,17 +3255,40 @@ function renderRoom(){
       g.globalAlpha=.3+rng()*.6;g.fillRect(sx,sy,1.8,1.8);}
     g.globalAlpha=1;
   } else {
+    /* The sun used to shine in every daytime weather — including snowstorms.
+       Overcast skies hide it; snow leaves only a pale disc behind the cloud. */
+    const overcast=(wxNow==='storm'||wxNow==='rain');
+    const veiled=(wxNow==='snow');
     const sun=ph==='sunset'?'#ff7f4f':'#ffdf70';
     const sx=wx+ww*(ph==='morning'?.28:ph==='sunset'?.5:.68),sy=wy+wh*(ph==='sunset'?.55:.28);
-    const sg=g.createRadialGradient(sx,sy,0,sx,sy,34);
+    if(!overcast){
+    g.save();
+    if(veiled)g.globalAlpha=.34;
+    /* a heat wave sun is bigger, whiter and angrier than a nice-day sun */
+    const blaze=(wxNow==='heat');
+    const halo=blaze?52:34, core=blaze?17:13;
+    const sg=g.createRadialGradient(sx,sy,0,sx,sy,halo);
     sg.addColorStop(0,sun);sg.addColorStop(.4,sun+'aa');sg.addColorStop(1,sun+'00');
-    g.fillStyle=sg;g.beginPath();g.arc(sx,sy,34,0,TAU);g.fill();
-    g.fillStyle=ph==='sunset'?'#ffb36a':'#ffe98a';
-    g.beginPath();g.arc(sx,sy,13,0,TAU);g.fill();
-    g.fillStyle='rgba(255,255,255,.85)';
+    g.fillStyle=sg;g.beginPath();g.arc(sx,sy,halo,0,TAU);g.fill();
+    if(blaze){
+      g.strokeStyle='rgba(255,205,120,.5)';g.lineWidth=2.5;g.lineCap='round';
+      for(let i=0;i<12;i++){const a=i*(TAU/12);
+        g.beginPath();
+        g.moveTo(sx+Math.cos(a)*(halo*.62),sy+Math.sin(a)*(halo*.62));
+        g.lineTo(sx+Math.cos(a)*(halo*.95),sy+Math.sin(a)*(halo*.95));g.stroke();}
+    }
+    g.fillStyle=veiled?'#eef2f6':(blaze?'#fff6d8':(ph==='sunset'?'#ffb36a':'#ffe98a'));
+    g.beginPath();g.arc(sx,sy,core,0,TAU);g.fill();
+    g.fillStyle='rgba(255,255,255,'+(veiled?.35:.85)+')';
     g.beginPath();g.arc(sx-4,sy-4,5,0,TAU);g.fill();
-    /* clouds */
-    g.fillStyle=ph==='sunset'?'rgba(255,215,185,.5)':'rgba(255,255,255,.75)';
+    g.restore();
+    }
+    /* clouds — heavy and grey when the weather is bad */
+    g.fillStyle=(wxNow==='storm')?'rgba(96,106,124,.92)':
+                (wxNow==='rain') ?'rgba(140,152,168,.85)':
+                (wxNow==='snow') ?'rgba(232,238,245,.92)':
+                (wxNow==='heat') ?'rgba(255,236,208,.28)':   /* burnt away to a wisp */
+                (ph==='sunset'?'rgba(255,215,185,.5)':'rgba(255,255,255,.75)');
     for(const cl of [[.22,.42,13],[.66,.6,10]]){
       const cx=wx+ww*cl[0],cy=wy+wh*cl[1],cr=cl[2];
       g.beginPath();g.ellipse(cx,cy,cr*1.7,cr,0,0,TAU);
@@ -3129,9 +3457,18 @@ function drawPlant(t){
 
   /* visible deterioration: reacts instantly to hungry needs, deepens as health falls */
   const coreN=(G.needs.water+G.needs.sun+G.needs.food)/3;
-  const sag=clamp((60-coreN)/40,0,1)*.8;           /* droopy & dull while neglected */
-  const wilt=G.dead?1:clamp(Math.max(1-G.health/70,sag),0,1);
-  const cw=clamp((wilt-.18)/.82,0,1);   /* color change arrives after the first spots */
+  /* Symptoms must unfold across the WHOLE decline, not all arrive on day one.
+     Needs bottom out within a day, so they drive only the early signs (cap .40);
+     health carries the rest of the arc, all the way to death. */
+  const sag=clamp((60-coreN)/40,0,1)*.40;         /* early: thirst shows as freckles */
+  const _hurt=clamp((100-G.health)/78,0,1);        /* late: the body itself failing */
+  let wilt=G.dead?1:clamp(Math.max(_hurt,sag),0,1);
+  /* the weather is felt in the body, not just the background */
+  const _wxNow=todayWeather(), _safe=isProtected();
+  const _wi=wxIntensity();
+  if(_wxNow==='heat'&&!_safe) wilt=clamp(wilt+0.30*_wi,0,1);  /* wilting as the heat peaks */
+  if(_wxNow==='snow'&&!_safe) wilt=clamp(wilt+0.12*_wi,0,1);  /* drawing in against the cold */
+  const cw=clamp((wilt-.34)/.66,0,1);   /* the fade comes AFTER the spots — symptoms lead */
   if(wilt>0){tilt+=wilt*.18;bob*=1-wilt*.7;squish=1+(squish-1)*(1-wilt);}
   const d0=G.dna.tintAmt?mixc(seed.body[0],G.dna.tint,G.dna.tintAmt):seed.body[0];
   const d1=G.dna.tintAmt?mixc(seed.body[1],G.dna.tint,G.dna.tintAmt*.7):seed.body[1];
@@ -3141,7 +3478,7 @@ function drawPlant(t){
   const leafBase=lush>.4?lite(seed.leaf,(lush-.4)*.3):mixc(seed.leaf,'#8a8a5a',(0.4-lush)*.5);
   const leafC=wilt>0?mixc(leafBase,'#7d6a3a',cw*.9):leafBase;
   const M=Math.min(W,H*1.05);
-  let R=M*(0.085+st.sc*0.075);            /* body radius */
+  let R=Math.max(M*(0.085+st.sc*0.075),26);   /* body radius — same floor careGeom uses */
   let S=R/52;                              /* stroke scale */
   const potW=R*2.15,potH=R*1.12;
   const potBot=p.y+2, potTop=potBot-potH;
@@ -3195,12 +3532,11 @@ function drawPlant(t){
   }
 
   const LIFT=G.stageIdx>=8?2.5:G.stageIdx>=7?2.05:G.stageIdx>=6?1.7:G.stageIdx>=5?1.32:1;
-  if(G.stageIdx>=7){
-    /* auto-fit: tall forms may never crop off-screen or bury the clock */
-    const cs2=G.stageIdx>=8?1.22:1;
-    const upExt=.85*LIFT+(G.stageIdx>=8?3.2:2.8)*cs2+.15;
-    const avail=plantPos().y-H*(G.stageIdx>=6?.10:.185);
-    if(R*upExt>avail){R=avail/upExt;S=R/52;}
+  {
+    /* auto-fit: tall forms may never crop off-screen or bury the clock.
+       Shared with careGeom() so the room agrees with the plant. */
+    const rf=fitR(R,G.stageIdx);
+    if(rf!==R){R=rf;S=R/52;}
   }
   const bodyY=-R*.85*LIFT;
   const headTop=bodyY-R*squish;
@@ -3322,24 +3658,103 @@ function drawPlant(t){
     if(Math.random()<.03)parts.push({kind:'star',x:rand(-eX,eX),y:rand(-eY,eY),
       vx:0,vy:-.4,life:.8,dec:.03,r:3,ph:0});
   }
-  /* sickness spots: the first visible symptom, spreading with neglect */
+  /* ============================================================
+     SICKNESS: a visible disease, not a fade.
+     Neglect reads as symptoms that appear in order, each with its own
+     silhouette, so a glance tells you how bad things are:
+       .08  first freckles of necrosis
+       .22  lesions gain chlorotic (yellow) halos
+       .40  chlorosis patches spread between them
+       .55  leaf edges crisp and curl brown
+       .70  lesions merge; dry cracks split the skin
+       .85  dead tissue flakes away
+     ============================================================ */
   if(wilt>.06){
-    const nS=Math.min(Math.floor(wilt*9)+1,9);
+    const nS=Math.min(Math.floor(wilt*13)+2,15);
     for(let i=0;i<nS;i++){
-      const a2=i*2.39996,rr2=.25+((i*53)%40)/40*.6;
-      const sxp=Math.cos(a2)*eX*rr2,syp=Math.sin(a2)*eY*rr2*.8+eY*.1;
-      const srp=(2.6+((i*31)%3))*S*(0.7+wilt*.5);
-      const sg2=ctx.createRadialGradient(sxp,syp,0,sxp,syp,srp);
-      sg2.addColorStop(0,'rgba(88,62,30,'+(0.30+wilt*.30)+')');
-      sg2.addColorStop(1,'rgba(88,62,30,0)');
-      ctx.fillStyle=sg2;ctx.beginPath();ctx.arc(sxp,syp,srp,0,TAU);ctx.fill();
+      const a2=i*2.39996, rr2=.22+((i*53)%40)/40*.62;
+      const sxp=Math.cos(a2)*eX*rr2, syp=Math.sin(a2)*eY*rr2*.82+eY*.08;
+      const grow=(0.55+wilt*1.25);
+      const srp=(2.4+((i*31)%4))*S*grow;
+
+      /* chlorotic halo — the tissue yellows before it dies */
+      if(wilt>.22){
+        const ha=Math.min((wilt-.22)*.85,.42);
+        const hg=ctx.createRadialGradient(sxp,syp,srp*.5,sxp,syp,srp*2.1);
+        hg.addColorStop(0,'rgba(206,186,74,'+ha.toFixed(3)+')');
+        hg.addColorStop(1,'rgba(206,186,74,0)');
+        ctx.fillStyle=hg;
+        ctx.beginPath();ctx.arc(sxp,syp,srp*2.1,0,TAU);ctx.fill();
+      }
+      /* the lesion itself: irregular, hard-edged, not a soft blur */
+      ctx.beginPath();
+      for(let k=0;k<=9;k++){
+        const ang=k/9*TAU;
+        const wob=1+0.34*Math.sin(ang*3+i*1.7)+0.18*Math.sin(ang*5+i*.9);
+        const px=sxp+Math.cos(ang)*srp*wob, py=syp+Math.sin(ang)*srp*wob*.88;
+        k?ctx.lineTo(px,py):ctx.moveTo(px,py);
+      }
+      ctx.closePath();
+      const la=Math.min(.34+wilt*.52,.86);
+      const lg=ctx.createRadialGradient(sxp,syp,0,sxp,syp,srp*1.3);
+      lg.addColorStop(0,'rgba(46,30,14,'+la.toFixed(3)+')');
+      lg.addColorStop(.62,'rgba(92,64,28,'+(la*.85).toFixed(3)+')');
+      lg.addColorStop(1,'rgba(112,84,40,'+(la*.35).toFixed(3)+')');
+      ctx.fillStyle=lg;ctx.fill();
+
+      /* a dead black core once it is truly rotten */
+      if(wilt>.70){
+        ctx.fillStyle='rgba(18,12,6,'+Math.min((wilt-.70)*1.8,.72).toFixed(3)+')';
+        ctx.beginPath();ctx.arc(sxp,syp,srp*.42,0,TAU);ctx.fill();
+      }
     }
   }
-  if(wilt>.45){
-    ctx.fillStyle='rgba(178,156,62,'+((wilt-.45)*.6)+')';
-    for(const q of [[-.45,.1,.34,.22,.4],[.4,-.2,.28,.2,-.5],[.05,.45,.3,.18,.2]]){
-      ctx.beginPath();ctx.ellipse(q[0]*eX,q[1]*eY,q[2]*eX,q[3]*eY,q[4],0,TAU);ctx.fill();}
+
+  /* chlorosis: whole regions losing their green */
+  if(wilt>.40){
+    const ca=Math.min((wilt-.40)*.85,.42);
+    ctx.fillStyle='rgba(184,162,60,'+ca.toFixed(3)+')';
+    for(const q of [[-.45,.1,.36,.24,.4],[.42,-.2,.30,.22,-.5],[.05,.46,.32,.20,.2],[-.2,-.4,.26,.17,.9]]){
+      ctx.beginPath();ctx.ellipse(q[0]*eX,q[1]*eY,q[2]*eX,q[3]*eY,q[4],0,TAU);ctx.fill();
+    }
   }
+
+  /* crisped, curling edges — the rim dies first */
+  if(wilt>.55){
+    const ea=Math.min((wilt-.55)*1.5,.62);
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(0,0,eX,eY,0,0,TAU);ctx.clip();
+    ctx.strokeStyle='rgba(84,54,22,'+ea.toFixed(3)+')';
+    ctx.lineWidth=Math.max(2,R*.09);
+    ctx.beginPath();
+    for(let k=0;k<=40;k++){
+      const ang=k/40*TAU;
+      const bite=1-0.045*Math.abs(Math.sin(ang*7+2))*((wilt-.55)*2.2);
+      const px=Math.cos(ang)*eX*bite, py=Math.sin(ang)*eY*bite;
+      k?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    }
+    ctx.closePath();ctx.stroke();
+    ctx.restore();
+  }
+
+  /* dry cracks split the surface */
+  if(wilt>.70){
+    const ka=Math.min((wilt-.70)*2.0,.60);
+    ctx.strokeStyle='rgba(30,20,10,'+ka.toFixed(3)+')';
+    ctx.lineWidth=Math.max(1,R*.022);ctx.lineCap='round';
+    for(let i=0;i<4;i++){
+      const a0=i*1.9+0.6;
+      let px=Math.cos(a0)*eX*.18, py=Math.sin(a0)*eY*.18;
+      ctx.beginPath();ctx.moveTo(px,py);
+      for(let k=1;k<=4;k++){
+        const ang=a0+Math.sin(i*3+k)*.55;
+        px+=Math.cos(ang)*eX*.17; py+=Math.sin(ang)*eY*.17;
+        ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+  }
+
   /* specular highlights */
   bg=ctx.createRadialGradient(-R*.34,-R*.44,1,-R*.34,-R*.44,R*.30);
   bg.addColorStop(0,'rgba(255,255,255,'+(0.6*(1-wilt*.8)).toFixed(3)+')');bg.addColorStop(1,'rgba(255,255,255,0)');
@@ -3534,7 +3949,7 @@ function drawPlant(t){
   /* front rim of pot overlaps body base */
   drawPot(p.x,potTop,potW,potH,pot,t,S,true);
 
-  /* pests crawl on a sick plant — tap to squish */
+  /* pests crawl on a sick plant — tap to squish (see the tap handler) */
   if(G.pests&&G.pests.length&&G.stageIdx>=2){
     const bcy=potTop+(-R*.85*(G.stageIdx>=8?2.5:G.stageIdx>=7?2.05:G.stageIdx>=6?1.7:G.stageIdx>=5?1.32:1));
     for(const b of G.pests){
@@ -3960,12 +4375,19 @@ function tapVisitor(x,y){
 }
 
 /* ---------- weather overlay + shelter ---------- */
-let wxBanner=null,lightAt=0,lightUntil=0,shelBannerAt=0,wxHurtAt=0,clockPos=null,shelRect=null,musicTick=0;
+let _clockTaps=0,_clockTapAt=0,wxCosyAt=0,leafDropAt=0,wxBanner=null,lightAt=0,lightUntil=0,shelBannerAt=0,wxHurtAt=0,clockPos=null,shelRect=null,musicTick=0,wxUpAt=0;
 function drawClock(t){
   const hr=gameHour(),hh=Math.floor(hr),mm2=Math.floor(hr*60%60);
   const timeTxt=((hh%12)||12)+':'+(mm2<10?'0':'')+mm2+(hh<12?' am':' pm');
   const win=wxWindow();
-  const subTxt=win?('Today '+fmtH(win.s)+'\u2013'+fmtH(win.e)):('Today: '+todayWeather());
+  /* always NAME the weather. Showing only "Today 3pm-4pm" told the player nothing. */
+  const _w=todayWeather(), wnm=WXNAME[_w]||_w;
+  /* A snowy day is snowy all day; the window is when it becomes a blizzard. */
+  let subTxt;
+  if(!win) subTxt=wnm+' today';
+  else if(isThreatActive()) subTxt='⚠️ '+(WX_PEAK[_w]||wnm)+' NOW \u2014 until '+fmtH(win.e);
+  else if(gameHour()<win.s) subTxt=wnm+' \u00b7 '+(WX_PEAK[_w]||wnm)+' at '+fmtH(win.s);
+  else subTxt=wnm+' \u00b7 easing off';
   const night2=gameHour()>=19.5||gameHour()<5;
   const icL=win?WXICON[win.w]:(todayWeather()==='clear'&&night2?'🌙':WXICON[todayWeather()]);
   /* measure plain text only — emoji metrics are unreliable on mobile canvas */
@@ -4015,20 +4437,42 @@ function showForecast(){
   const hr=Math.floor(gameHour()),mn=Math.floor(gameHour()*60%60);
   const tk=dayKey(new Date(Date.now()+86400000));
   const tw2=weatherFor(tk),win=wxWindow(),twin=wxWindow(tk);
+  const wNow=todayWeather();
   let txt='Time: '+((hr%12)||12)+':'+(mn<10?'0':'')+mn+(hr<12?' am':' pm');
-  txt+='\nToday: '+WXICON[todayWeather()]+' '+todayWeather();
-  if(win)txt+='\n⚠️ '+WX_THREAT[win.w]+' expected '+fmtH(win.s)+' – '+fmtH(win.e);
-  txt+='\nTomorrow: '+WXICON[tw2]+' '+tw2;
-  if(twin)txt+=' ('+WX_THREAT[twin.w].split(' ')[0]+' '+fmtH(twin.s)+'–'+fmtH(twin.e)+')';
-  if(win&&!isSheltered()&&gameHour()<win.e)
-    showModal('🕰️','Clock & Forecast',txt,
-      PROTECT[win.w].ic+' Deploy '+PROTECT[win.w].nm+' · '+PROTECT[win.w].cost+' 🪙',deployShelter,'Close');
+  /* Grudge silently drove the plant's whole face and appeared nowhere on screen.
+     A player with five full meters had no way to know why it looked miserable. */
+  const gr=G.grudge||0;
+  if(gr>10){
+    txt+='\n\n💔 Trust: '+Math.max(0,Math.round(100-gr))+'%';
+    txt+=gr>70?' — '+G.name+' is hurt. Pet, chat and keep the meters up.'
+        :gr>40?' — still upset with you. Pet and chat to make amends.'
+        :' — nearly forgiven.';
+  }
+  txt+='\nToday: '+WXICON[wNow]+' '+(WXNAME[wNow]||wNow);
+  if(wNow==='rain')txt+=' — free water!';
+  if(win)txt+='\n⚠️ Danger '+fmtH(win.s)+' – '+fmtH(win.e);
+  txt+='\nTomorrow: '+WXICON[tw2]+' '+(WXNAME[tw2]||tw2);
+  if(twin)txt+=' (danger '+fmtH(twin.s)+'–'+fmtH(twin.e)+')';
+  if(win){
+    const pr=PROTECT[win.w], own=(G.wxInv&&G.wxInv[win.w])||0;
+    txt+='\n\n'+pr.ic+' '+pr.nm+' in store: '+own;
+    if(isProtected())txt+='\n✅ '+G.name+' is protected.';
+    else if(gameHour()>=win.s&&gameHour()<win.e)txt+='\n🔴 The danger is happening NOW.';
+  }
+  if(win&&!isSheltered()&&gameHour()<win.e){
+    const pr=PROTECT[win.w], own=(G.wxInv&&G.wxInv[win.w])||0;
+    if(own>0) showModal('🕰️','Clock & Forecast',txt,pr.ic+' Put up '+pr.nm,deployShelter,'Close');
+    else       showModal('🕰️','Clock & Forecast',txt,'🛒 Buy '+pr.nm,()=>openShopTab('weather'),'Close');
+  }
   else showModal('🕰️','Clock & Forecast',txt,'Close');
 }
 let _wxP=null,_wxKind='',_boltX=0;
 function _initWxParts(kind){
   _wxKind=kind;_wxP=[];
-  const n = kind==='rain'?90 : kind==='snow'?70 : kind==='festival'?46 : kind==='clear'?26 : 0;
+  /* storm had NO particles — it flashed but never rained. clear had 26 gold motes
+     that read as floating flakes; clear should simply look clear. */
+  const n = kind==='rain'?90 : kind==='storm'?130 : kind==='snow'?70 :
+            kind==='festival'?46 : kind==='windy'?34 : 0;
   for(let i=0;i<n;i++)_wxP.push({
     x:Math.random(),y:Math.random(),
     s:rand(.5,1.6),           /* size/speed factor */
@@ -4040,25 +4484,48 @@ function _initWxParts(kind){
 function drawAmbientWeather(t){
   const wx=todayWeather();
   if(wx!==_wxKind)_initWxParts(wx);
+  const inten=wxIntensity();
+  ctx.save();
+  ctx.globalAlpha*=Math.max(0.18,inten);
+  const _wxA=ctx.globalAlpha;
   if(!_wxP||!_wxP.length){
     /* clear daytime: soft sun rays through the window even with no particles */
+    ctx.restore();
     if(wx==='clear'&&dayPhase()!=='night')_sunbeams(t);
     return;
   }
-  const grav=wx==='rain'?1:0;
+  const grav=(wx==='rain'||wx==='storm')?1:0;
+  /* Rain and snow fell straight THROUGH the canopy onto the sheltered plant.
+     Anything overhead (canopy, net, cloche) stops precipitation at its rim —
+     the drops simply do not exist below it. A windbreak is a side wall, so it
+     blocks nothing falling. */
+  const _blockR=(isProtected()&&shelRect&&G.shelterKind!=='windy')?shelRect:null;
+  const _blocked=(px,py)=>_blockR&&py>_blockR.y&&px>_blockR.x&&px<_blockR.x+_blockR.w;
   for(const p of _wxP){
-    if(wx==='rain'){
+    if(wx==='rain'||wx==='storm'){
       /* long translucent streaks, slight wind slant */
       p.y+=.020*p.s; p.x+=.0016;
-      if(p.y>1.05){p.y=-.05;p.x=Math.random();}
+      if(p.y>1.05){p.y=-.05;p.x=Math.random();}   /* recycle FIRST — a blocked drop
+                       that skipped this line fell forever and was lost, so rain
+                       thinned to nothing under a canopy and never came back. */
+      if(_blocked(p.x*W,p.y*H))continue;          /* only the DRAW is skipped */
       const px=p.x*W,py=p.y*H;
       ctx.strokeStyle='rgba(150,190,225,'+(.18+.22*p.s)+')';
       ctx.lineWidth=1+p.s*.6;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-3,py+13*p.s);ctx.stroke();
+    } else if(wx==='windy'){
+      p.x+=.0022+.0014*p.s; p.y+=Math.sin(t*.003+p.ph)*.0004;   /* per-frame, like every other branch */
+      if(p.x>1.05){p.x=-.05;p.y=Math.random();}
+      const lx=p.x*W, ly=p.y*H;
+      ctx.save();ctx.translate(lx,ly);ctx.rotate(t*.004*p.s+p.ph);
+      ctx.fillStyle='rgba(150,175,110,.55)';
+      ctx.beginPath();ctx.ellipse(0,0,5*p.s,2.4*p.s,0,0,TAU);ctx.fill();
+      ctx.restore();
     } else if(wx==='snow'){
       /* drifting flakes with gentle sway */
       p.y+=.006*p.s; p.x+=Math.sin(t*.0007+p.ph)*.0009*p.sway;
-      if(p.y>1.05){p.y=-.05;p.x=Math.random();}
+      if(p.y>1.05){p.y=-.05;p.x=Math.random();}   /* recycle before masking */
+      if(_blocked(p.x*W,p.y*H))continue;
       const px=p.x*W,py=p.y*H,r=1.4+p.s*1.6;
       ctx.fillStyle='rgba(255,255,255,'+(.55+.35*p.s)+')';
       ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.fill();
@@ -4077,7 +4544,7 @@ function drawAmbientWeather(t){
       ctx.strokeStyle=p.hue;ctx.lineWidth=1;ctx.globalAlpha=.3+.4*tw;
       ctx.beginPath();ctx.moveTo(px-r*2,py);ctx.lineTo(px+r*2,py);
       ctx.moveTo(px,py-r*2);ctx.lineTo(px,py+r*2);ctx.stroke();
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=_wxA;   /* was 1: that wiped the storm-building fade */
     } else if(wx==='clear'){
       /* gentle floating pollen/motes in sunlight */
       p.y-=.0016*p.s; p.x+=Math.sin(t*.0006+p.ph)*.0008;
@@ -4094,6 +4561,7 @@ function drawAmbientWeather(t){
   if(wx==='festival'){ /* warm party glow */
     ctx.fillStyle='rgba(255,180,90,.04)';ctx.fillRect(0,0,W,H);
   }
+  ctx.restore();
 }
 function _sunbeams(t){
   /* soft diagonal light shafts from the window corner */
@@ -4111,11 +4579,243 @@ function _sunbeams(t){
   }
   ctx.globalAlpha=1;
 }
+/* ============================================================
+   ROOM WEATHER REACTIONS
+   The room is not a backdrop. Light comes through the glass and lands on the
+   floor; rain runs down the pane; frost creeps in from the corners; lightning
+   throws the whole room into white. Everything below is drawn live, over the
+   cached room, so it always agrees with the sky behind it.
+   ============================================================ */
+let _drops=[], _dropWx='', _frost=0, _bolt=0, _boltNext=0, _gust=0, _leaves=[];
+
+function _mkDrops(){
+  _drops=[];
+  if(!winRect)return;
+  for(let i=0;i<26;i++)_drops.push({
+    x:winRect.x+rand(6,winRect.w-6),
+    y:winRect.y+rand(4,winRect.h-4),
+    r:rand(1.4,3.4), v:rand(.06,.30), wait:rand(0,2200), trail:0
+  });
+}
+function _mkLeaves(){
+  _leaves=[];
+  for(let i=0;i<10;i++)_leaves.push({x:rand(0,1),y:rand(0,1),s:rand(.5,1),ph:rand(0,TAU),sp:rand(.6,1.5)});
+}
+
+/* A soft shaft of light from the window onto the floor, tinted by the weather. */
+function _lightShaft(t,col,strength){
+  if(!winRect||strength<=0)return;
+  const w=winRect, fy=roomFloorY||H*.72;
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.beginPath();
+  ctx.moveTo(w.x+2,w.y+w.h);
+  ctx.lineTo(w.x+w.w-2,w.y+w.h);
+  ctx.lineTo(w.x+w.w*1.25,fy+18);
+  ctx.lineTo(w.x-w.w*.34,fy+18);
+  ctx.closePath();
+  const lg=ctx.createLinearGradient(0,w.y+w.h,0,fy+18);
+  lg.addColorStop(0,col+(strength).toFixed(3)+')');
+  lg.addColorStop(1,col+'0)');
+  ctx.fillStyle=lg;ctx.fill();
+  ctx.restore();
+}
+
+function roomWeatherFx(t){
+  const wx=todayWeather();
+  if(!winRect)return;
+  const w=winRect, night=dayPhase()==='night';
+
+  /* ---------- rain / storm: water on the glass ---------- */
+  if(wx==='rain'||wx==='storm'){
+    if(_dropWx!==wx){_dropWx=wx;_mkDrops();}
+    ctx.save();
+    rr(w.x,w.y,w.w,w.h,w.r);ctx.clip();
+    /* misted pane */
+    ctx.fillStyle='rgba(200,215,230,.10)';ctx.fillRect(w.x,w.y,w.w,w.h);
+    for(const d of _drops){
+      if(d.wait>0){d.wait-=16;}
+      else{
+        d.y+=d.v*(wx==='storm'?2.1:1)*(0.55+0.75*wxIntensity());d.trail=Math.min(d.trail+1.6,26);
+        if(d.y>w.y+w.h){d.y=w.y-2;d.trail=0;d.wait=rand(0,1400);d.x=w.x+rand(6,w.w-6);}
+      }
+      if(d.trail>1){
+        /* Two flat strokes instead of a fresh gradient per drop per frame.
+           26 gradient allocations every frame was starving the main thread. */
+        ctx.lineCap='round';ctx.lineWidth=d.r*.8;
+        ctx.strokeStyle='rgba(220,235,250,.10)';
+        ctx.beginPath();ctx.moveTo(d.x,d.y-d.trail);ctx.lineTo(d.x,d.y);ctx.stroke();
+        ctx.strokeStyle='rgba(220,235,250,.26)';
+        ctx.beginPath();ctx.moveTo(d.x,d.y-d.trail*.42);ctx.lineTo(d.x,d.y);ctx.stroke();
+      }
+      /* water stretches as it runs — round beads read as pearls, not rain */
+      ctx.fillStyle='rgba(210,230,248,.42)';
+      ctx.beginPath();ctx.ellipse(d.x,d.y,d.r*.72,d.r*1.5,0,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.5)';
+      ctx.beginPath();ctx.ellipse(d.x-d.r*.22,d.y-d.r*.5,d.r*.2,d.r*.42,0,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+    _lightShaft(t,'rgba(150,175,205,',night?0.03:0.07);
+    /* the floor darkens with damp, and puddles glint where light reaches */
+    const fy=roomFloorY||H*.72;
+    ctx.save();
+    ctx.fillStyle='rgba(40,55,75,.10)';ctx.fillRect(0,fy,W,H-fy);
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle='rgba(150,180,210,'+(0.05+0.02*Math.sin(t*.002)).toFixed(3)+')';
+    ctx.beginPath();ctx.ellipse(w.x+w.w*.45,fy+16,w.w*.75,16,0,0,TAU);ctx.fill();
+    for(let i=0;i<3;i++){
+      const px=W*(0.2+i*0.3), py=fy+22+i*9;
+      ctx.fillStyle='rgba(180,205,235,'+(0.06+0.03*Math.abs(Math.sin(t*.0016+i))).toFixed(3)+')';
+      ctx.beginPath();ctx.ellipse(px,py,34-i*6,7-i,0,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- snow: frost creeps across the glass, snow banks on the sill ---------- */
+  if(wx==='snow'){
+    _frost=Math.min(_frost+0.004*(0.4+wxIntensity()),wxIntensity());
+    ctx.save();
+    rr(w.x,w.y,w.w,w.h,w.r);ctx.clip();
+    for(const c of [[0,0],[1,0],[0,1],[1,1]]){
+      const cx=w.x+c[0]*w.w, cy=w.y+c[1]*w.h;
+      const fg=ctx.createRadialGradient(cx,cy,0,cx,cy,w.w*.55*_frost);
+      fg.addColorStop(0,'rgba(240,248,255,.72)');
+      fg.addColorStop(.55,'rgba(228,240,252,.30)');
+      fg.addColorStop(1,'rgba(228,240,252,0)');
+      ctx.fillStyle=fg;ctx.fillRect(w.x,w.y,w.w,w.h);
+    }
+    /* frost crystals */
+    ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=1;
+    for(let i=0;i<14;i++){
+      const a=i*1.61, cx=w.x+(i%2?4:w.w-4), cy=w.y+(i<7?4:w.h-4);
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+Math.cos(a)*18*_frost,cy+Math.sin(a)*18*_frost);ctx.stroke();
+    }
+    ctx.restore();
+    /* snow piled on the sill */
+    ctx.fillStyle='rgba(248,252,255,.95)';
+    ctx.beginPath();
+    ctx.moveTo(w.x-6,w.y+w.h+4);
+    for(let i=0;i<=8;i++){
+      const px=w.x-6+(i/8)*(w.w+12);
+      ctx.lineTo(px,w.y+w.h+4-(4+Math.sin(i*1.3)*3));
+    }
+    ctx.lineTo(w.x+w.w+6,w.y+w.h+8);ctx.lineTo(w.x-6,w.y+w.h+8);ctx.closePath();ctx.fill();
+    /* cold drifts inward: snow gathers along the floor beneath the window */
+    const fy2=roomFloorY||H*.72;
+    ctx.fillStyle='rgba(240,247,255,.30)';ctx.fillRect(0,fy2,W,H-fy2);
+    ctx.fillStyle='rgba(248,252,255,.85)';
+    ctx.beginPath();ctx.moveTo(0,H);
+    for(let i=0;i<=12;i++){
+      const px=(i/12)*W;
+      const depth=10*_frost*(0.35+0.65*Math.exp(-Math.pow((px-(w.x+w.w*.5))/(W*.42),2)));
+      ctx.lineTo(px,H-depth-4);
+    }
+    ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+    _lightShaft(t,'rgba(200,220,245,',night?0.03:0.08);
+  } else if(_frost>0){ _frost=Math.max(0,_frost-0.02); }
+
+  /* ---------- heat: warm light lands on the floor ----------
+     'clear' deliberately gets NOTHING here: _sunbeams() already lights it, and a
+     second shaft on top made a clear sunset look like a heatwave. Clear is clear. */
+  if(wx==='heat') _lightShaft(t,'rgba(255,190,110,',night?0.04:0.15);
+
+  /* ---------- windy: leaves race past outside, the room breathes ---------- */
+  if(wx==='windy'){
+    if(!_leaves.length)_mkLeaves();
+    _gust=0.5+0.5*Math.sin(t*.0011)+0.25*Math.sin(t*.0037);
+    ctx.save();
+    rr(w.x,w.y,w.w,w.h,w.r);ctx.clip();
+    for(const l of _leaves){
+      l.x+=(0.0016+0.0026*_gust)*l.sp;
+      if(l.x>1.1){l.x=-0.1;l.y=rand(0,1);}
+      const lx=w.x+l.x*w.w, ly=w.y+l.y*w.h+Math.sin(t*.004+l.ph)*7;
+      ctx.save();ctx.translate(lx,ly);ctx.rotate(t*.005*l.sp+l.ph);
+      ctx.fillStyle='rgba(150,175,110,.85)';
+      ctx.beginPath();ctx.ellipse(0,0,5*l.s,2.6*l.s,0,0,TAU);ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    _lightShaft(t,'rgba(220,230,205,',night?0.02:0.05);
+  }
+
+  /* ---------- festival: coloured light washes across the walls ---------- */
+  if(wx==='festival'){
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    const cols=['rgba(255,120,190,','rgba(140,150,255,','rgba(255,210,120,'];
+    for(let i=0;i<3;i++){
+      const a=0.05+0.045*Math.max(0,Math.sin(t*.0015+i*2.1));
+      const cx=W*(0.2+i*0.3), cy=H*0.18;
+      const rg=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.42);
+      rg.addColorStop(0,cols[i]+a.toFixed(3)+')');
+      rg.addColorStop(1,cols[i]+'0)');
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+    }
+    ctx.restore();
+  }
+}
+
+/* Lightning must strike over EVERYTHING — room, furniture and plant alike —
+   or the flash lights the wall but leaves the plant in shadow. */
+/* How the plant carries itself in each weather. Subtle: the plant should look
+   alive and affected, never like a broken animation. */
+function plantWeatherPose(t){
+  const wx=todayWeather();
+  const P={on:false,dx:0,dy:0,rot:0,sx:1,sy:1};
+  if(wx==='clear'||wx==='rain')return P;   /* nothing to brace against */
+  /* under shelter the plant is calm — it still breathes, it just isn't battered */
+  const damp=(isProtected()?0.22:1)*Math.max(0.25,wxIntensity());
+  if(wx==='windy'){
+    const g=0.5+0.5*Math.sin(t*.0011)+0.25*Math.sin(t*.0037);   /* gusts swell and drop */
+    P.on=true; P.rot=0.038*g+Math.sin(t*.009)*0.009*g; P.dx=2*g;
+  } else if(wx==='storm'){
+    const g=0.6+0.4*Math.sin(t*.0017);
+    P.on=true;
+    P.rot=Math.sin(t*.012)*0.028*g;         /* buffeted */
+    P.dx=Math.sin(t*.021)*1.6*g;
+    P.sy=1-0.03*g; P.sx=1+0.02*g;           /* hunched against it */
+  } else if(wx==='snow'){
+    P.on=true;
+    P.dx=Math.sin(t*.045)*0.8;              /* shivering */
+    P.sy=0.985; P.sx=1.012;                 /* curled in, holding warmth */
+  } else if(wx==='heat'){
+    P.on=true;
+    P.sy=0.955+Math.sin(t*.0009)*0.006;     /* sagging, breathing slowly */
+    P.sx=1.02;
+    P.rot=Math.sin(t*.0007)*0.012;
+  } else if(wx==='festival'){
+    P.on=true;
+    P.dy=-Math.abs(Math.sin(t*.0035))*3.2;  /* bouncing with delight */
+    P.rot=Math.sin(t*.0035)*0.018;
+  }
+  if(damp!==1){
+    P.dx*=damp; P.dy*=damp; P.rot*=damp;
+    P.sx=1+(P.sx-1)*damp; P.sy=1+(P.sy-1)*damp;
+  }
+  return P;
+}
+function stormFlash(t){
+  if(todayWeather()!=='storm')return;
+  const hot=isThreatActive();          /* inside the danger window it rages */
+  if(t>_boltNext){_boltNext=t+(hot?rand(1500,4200):rand(4200,11000));_bolt=1;}
+  if(_bolt<=0)return;
+  _bolt-=0.055;
+  const f=Math.max(0,_bolt);
+  const flick=(f>0.75||(f>0.35&&f<0.5))?f:f*0.35;   /* double-strike flicker */
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle='rgba(200,220,255,'+(flick*0.40).toFixed(3)+')';
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  _lightShaft(t,'rgba(220,235,255,',flick*0.30);
+}
 function drawWeatherFx(t){
   const wx=todayWeather();
   drawAmbientWeather(t);
   if(!WX_THREAT[wx]){wxBanner=null;shelRect=null;return;}
-  const shel=isSheltered();
+  const shel=isSheltered();          /* something is deployed */
+  const safe=isProtected();          /* ...and it is the RIGHT something */
   /* atmosphere */
   const act3=isThreatActive();
   if(wx==='storm'&&act3){
@@ -4165,31 +4865,79 @@ function drawWeatherFx(t){
     }
   }
   if(wx==='heat'&&act3){
-    /* warm gradient haze */
-    let hg=ctx.createLinearGradient(0,0,0,H);
-    hg.addColorStop(0,'rgba(255,150,50,.14)');hg.addColorStop(1,'rgba(255,90,30,.06)');
+    /* Heat is felt, not illustrated. No cartoon sun pasted over the wall — the real
+       sun lives in the window. What you see in the room is the AIR: haze pooling low,
+       shimmer rising off hot surfaces, dust hanging in the light. */
+    const floorY=H*.72;
+
+    /* haze pools near the hot floor and thins upward */
+    let hg=ctx.createLinearGradient(0,H*.30,0,H);
+    hg.addColorStop(0,'rgba(255,170,80,.05)');
+    hg.addColorStop(.55,'rgba(255,138,60,.13)');
+    hg.addColorStop(1,'rgba(255,96,36,.20)');
     ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
-    /* blazing pulsing sun with rays */
-    const sx=W*.78,sy=H*.10,sr=50+8*Math.sin(t*.004);
-    glowDot(sx,sy,sr+16,'#ffcf7a');glowDot(sx,sy,sr,'#ffb445');
-    ctx.strokeStyle='rgba(255,200,120,.35)';ctx.lineWidth=2;
-    for(let i=0;i<10;i++){const a=t*.0006+i*(TAU/10);
-      ctx.beginPath();ctx.moveTo(sx+Math.cos(a)*(sr+8),sy+Math.sin(a)*(sr+8));
-      ctx.lineTo(sx+Math.cos(a)*(sr+26),sy+Math.sin(a)*(sr+26));ctx.stroke();}
-    /* rising heat shimmer waves */
-    ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;
-    for(let i=0;i<6;i++){
-      const hy=H*.42+i*20+Math.sin(t*.003+i)*4;
+
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+
+    /* rising shimmer columns — warped vertical slivers, like air off tarmac */
+    for(let i=0;i<14;i++){
+      const bx=(i+.5)*(W/14);
+      const ph=i*1.7, rise=(t*.00035+i*.13)%1;
+      const topY=floorY-rise*(H*.42);
+      const a=0.055*(1-rise)*wxIntensity()*(isProtected()?0.45:1);
+      if(a<=0.002)continue;
       ctx.beginPath();
-      for(let x=W*.2;x<=W*.8;x+=12)
-        ctx.lineTo(x,hy+Math.sin(x*.09+t*.01+i)*4);
+      for(let k=0;k<=8;k++){
+        const yy=topY+k*((floorY-topY)/8);
+        const wob=Math.sin(yy*.055+t*.004+ph)*7*(1-rise);
+        (k?ctx.lineTo:ctx.moveTo).call(ctx,bx+wob,yy);
+      }
+      ctx.strokeStyle='rgba(255,235,200,'+a.toFixed(3)+')';
+      ctx.lineWidth=9;ctx.lineCap='round';
       ctx.stroke();
     }
+
+    /* dust motes hanging in the hot light */
+    for(let i=0;i<26;i++){
+      const seed=i*97.13;
+      const dx=(seed*7)%W;
+      const dy=(floorY - ((t*.012 + seed*13)% (H*.55)));
+      const sw=Math.sin(t*.002+i)*10;
+      const dr=0.7+((i%3)*0.35);
+      ctx.fillStyle='rgba(255,224,170,'+(0.10+0.12*Math.abs(Math.sin(t*.003+i))).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(dx+sw,dy,dr,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+
+    /* the floor bakes: a slow mirage band that wobbles */
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    const mg=ctx.createLinearGradient(0,floorY-10,0,H);
+    mg.addColorStop(0,'rgba(255,210,150,0)');
+    mg.addColorStop(1,'rgba(255,190,120,'+(0.08+0.03*Math.sin(t*.0018)).toFixed(3)+')');
+    ctx.fillStyle=mg;ctx.fillRect(0,floorY-10,W,H-floorY+10);
+    ctx.restore();
   }
-  if(!shel&&act3&&t>wxHurtAt){
+  if(!safe&&act3&&t>wxHurtAt){
     wxHurtAt=t+(G.pers==='wise'?80000:50000);   /* the wise endure */
     const gp=careGeom();shake=6;SND.play('sad');
     popText(gp.cx,gp.bodyC-gp.R*1.3,WX_THREAT[wx].split(' ')[0]+' -health','#ff9f8a');
+  }
+  /* Sheltered and safe: the plant is not merely undamaged, it is happy about it. */
+  if(safe&&act3&&t>wxCosyAt){
+    wxCosyAt=t+rand(22000,38000);
+    const gp=careGeom();
+    const lines={
+      storm:['Listen to that rain on the canopy…','Warm and dry. Thank you.','Let it pour — I\u2019m safe with you.'],
+      heat: ['This shade is bliss. Thank you.','Cool under here. You thought of me.','Ahh… I can breathe.'],
+      windy:['The wind can\u2019t reach me. Thank you.','It\u2019s howling out there — cosy in here.','You put this up for me.'],
+      snow: ['So cosy under the glass!','Frost outside, warm inside. Thank you.','I\u2019m toasty. You looked after me.']
+    };
+    queueBubble(choice(lines[wx]||['Thank you for keeping me safe.']));
+    pulseMood('happy',7000);
+    if(Math.random()<.45){parts.push({kind:'heart',x:gp.cx+rand(-18,18),y:gp.bodyC-gp.R*.6,
+      vx:rand(-.3,.3),vy:-rand(.6,1.1),life:1,dec:.011,r:rand(3,5),ph:0});}
   }
   /* shelter canopy over the plant */
   if(shel){
@@ -4218,6 +4966,50 @@ function drawWeatherFx(t){
       ctx.moveTo(fx-6,fb-fh*.72);ctx.lineTo(fx+fw+6,fb-fh*.72);ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=3;
       ctx.beginPath();ctx.moveTo(fx-6,fb-fh*.72-4);ctx.lineTo(fx+fw+6,fb-fh*.72-4);ctx.stroke();
+    } else if(kind==='snow'){
+      /* a glass cloche: warm air trapped inside, cold fogging the outside */
+      const cx=p.x, base=p.y+6, rw=Math.max(g2.R*1.5,54), rh=Math.max(p.y-(g2.headY-40),120);
+      shelRect={x:cx-rw-8,y:base-rh-24,w:rw*2+16,h:rh+34};
+      ctx.save();
+      /* glass body */
+      ctx.beginPath();
+      ctx.moveTo(cx-rw,base);
+      ctx.bezierCurveTo(cx-rw,base-rh*.86, cx-rw*.72,base-rh, cx,base-rh);
+      ctx.bezierCurveTo(cx+rw*.72,base-rh, cx+rw,base-rh*.86, cx+rw,base);
+      ctx.closePath();
+      const gg=ctx.createLinearGradient(cx-rw,0,cx+rw,0);
+      gg.addColorStop(0,'rgba(214,235,248,.34)');
+      gg.addColorStop(.42,'rgba(240,250,255,.16)');
+      gg.addColorStop(1,'rgba(190,220,240,.34)');
+      ctx.fillStyle=gg;ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=2.4;ctx.stroke();
+      /* condensation beads, warm inside meeting cold outside */
+      ctx.save();ctx.clip();
+      for(let i=0;i<22;i++){
+        const a=i*2.399, rr2=Math.sqrt(i/22);
+        const bx=cx+Math.cos(a)*rw*.82*rr2, by=base-rh*.12-Math.abs(Math.sin(a))*rh*.72*rr2;
+        ctx.fillStyle='rgba(255,255,255,'+(0.10+0.16*((i*37)%7)/7).toFixed(2)+')';
+        ctx.beginPath();ctx.ellipse(bx,by,1.6+((i*13)%3)*.7,2.4+((i*17)%3)*.8,0,0,TAU);ctx.fill();
+      }
+      /* frost creeping up from the rim */
+      const fg2=ctx.createLinearGradient(0,base,0,base-rh*.42);
+      fg2.addColorStop(0,'rgba(236,246,255,.55)');
+      fg2.addColorStop(1,'rgba(236,246,255,0)');
+      ctx.fillStyle=fg2;ctx.fillRect(cx-rw,base-rh*.42,rw*2,rh*.42);
+      ctx.restore();
+      /* highlight sweep */
+      ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=5;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(cx-rw*.56,base-rh*.20);
+      ctx.quadraticCurveTo(cx-rw*.72,base-rh*.72,cx-rw*.16,base-rh*.92);
+      ctx.stroke();
+      /* brass knob */
+      ctx.fillStyle='#c9a24a';ctx.beginPath();ctx.ellipse(cx,base-rh-7,7,9,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#e6c877';ctx.beginPath();ctx.ellipse(cx-2,base-rh-9,2.6,3.4,0,0,TAU);ctx.fill();
+      /* rim */
+      ctx.fillStyle='rgba(210,230,245,.7)';
+      ctx.beginPath();ctx.ellipse(cx,base,rw,7,0,0,TAU);ctx.fill();
+      ctx.restore();
     } else if(kind==='heat'){
       const px1=p.x-wd*.62,px2=p.x+wd*.62,ay=topY-6;
       ctx.strokeStyle='#7a5a38';ctx.lineWidth=7;ctx.lineCap='round';
@@ -4256,41 +5048,31 @@ function drawWeatherFx(t){
     ctx.quadraticCurveTo(p.x-.2*wd,topY-8,p.x-wd*.4,topY+8);ctx.fill();
   }}
   if(!shel)shelRect=null;
-  /* banner states: warn -> ready -> protecting -> remove */
-  const win2=wxWindow(),gh2=gameHour();
-  const during=gh2>=win2.s&&gh2<win2.e,post=gh2>=win2.e;
-  if(shel&&!post){if(!shelBannerAt)shelBannerAt=t;}else if(!shel)shelBannerAt=0;
-  const shelAge=t-shelBannerAt;
-  if(!shel&&(post||gh2<win2.s-1)){wxBanner=null;return;}
-  if(shel&&!post&&shelAge>4200){wxBanner=null;return;}
-  const pr2=PROTECT[wx];
-  let txt;
-  if(!shel)txt=WX_THREAT[wx]+' '+fmtH(win2.s)+'\u2013'+fmtH(win2.e)+' · Tap: '+pr2.nm+' ('+pr2.cost+' 🪙)';
-  else if(during)txt=pr2.ic+' '+pr2.nm+' protecting '+G.name;
-  else if(post)txt='Danger passed \u2014 tap to remove '+pr2.nm+' (blocking light!)';
-  else txt=pr2.ic+' Ready \u2014 '+wx+' arrives at '+fmtH(win2.s);
-  ctx.save();
-  if(shel&&!post&&shelAge>3400)ctx.globalAlpha=Math.max(0,1-(shelAge-3400)/800);
-  ctx.font='700 13px -apple-system,sans-serif';
-  const tw=ctx.measureText(txt).width+26,y=H-46,bx=W/2-tw/2;
-  const pulse=shel?0:.5+.5*Math.sin(t*.007);
-  ctx.fillStyle=!shel?'rgba(120,44,30,.82)':post?'rgba(120,90,30,.82)':'rgba(40,60,36,.72)';
-  rr(bx,y,tw,28,14);ctx.fill();
-  if(!shel){ctx.strokeStyle='rgba(255,190,120,'+(0.4+pulse*.6)+')';ctx.lineWidth=2;
-    rr(bx,y,tw,28,14);ctx.stroke();}
-  ctx.fillStyle='#fff2dd';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(txt,W/2,y+14);
-  ctx.restore();
-  wxBanner=(!shel||post)?{x:bx,y,w:tw,h:28}:null;
+  /* The big bottom headline is gone — the small shelter button carries every state
+     (stock, deploy, protecting, buy) without covering the room. */
+  wxBanner=null;
 }
 
 /* ---------- care delivery animations ---------- */
 let careFx=null;
 const ezz=q=>q*q*(3-2*q);
 function rotPt(px,py,a){return{x:px*Math.cos(a)-py*Math.sin(a),y:px*Math.sin(a)+py*Math.cos(a)};}
+/* The plant shrinks itself at stage 7+ so a tall form never crops off-screen.
+   careGeom() did NOT know that, so at stage 8 it reported a radius 11% larger than
+   what was drawn — and every external thing keyed to it (shelter, radio, grow light,
+   care particles, the rain mask) sat in the wrong place. One source of truth now. */
+function fitR(R,stageIdx){
+  if(stageIdx<7)return R;
+  const LIFT=stageIdx>=8?2.5:2.05;
+  const cs2=stageIdx>=8?1.22:1;
+  const upExt=.85*LIFT+(stageIdx>=8?3.2:2.8)*cs2+.15;
+  const avail=plantPos().y-H*(stageIdx>=6?.10:.185);
+  return (R*upExt>avail)?avail/upExt:R;
+}
 function careGeom(){
   const p=plantPos(),st=STAGES[G.stageIdx];
-  const M=Math.min(W,H*1.05),R=Math.max(M*(0.085+st.sc*0.075),26);
+  const M=Math.min(W,H*1.05);
+  const R=fitR(Math.max(M*(0.085+st.sc*0.075),26),G.stageIdx);
   const potTop=p.y+2-R*1.12;
   const lf=G.stageIdx>=8?2.5:G.stageIdx>=7?2.05:G.stageIdx>=6?1.7:G.stageIdx>=5?1.32:1;
   const headY=G.stageIdx>=2?(potTop-R*.85*lf-R*.95):(potTop-46);
@@ -4415,50 +5197,6 @@ function drawCareFx(t){
     ctx.restore();
   }
 
-  if(careFx.kind==='clean'){
-    const bodyC=g.bodyC;
-    /* rising bubbles that pop */
-    for(let i=0;i<9;i++){
-      const born=i*.07,bk=clamp((k-born)/.62,0,1);
-      if(bk<=0||bk>=1)continue;
-      const bx=cx+Math.sin(i*2.4)*R*(1.05-bk*.35)+Math.sin(t*.008+i)*4;
-      const by=lerp(bodyC+R*.9,headY-14,bk);
-      const br=(5+(i%3)*2.4)*(bk<.9?1:1+(bk-.9)*4);
-      ctx.globalAlpha=bk<.9?.85:Math.max(0,1-(bk-.9)*10);
-      ctx.strokeStyle='rgba(230,245,255,.95)';ctx.lineWidth=1.8;
-      ctx.beginPath();ctx.arc(bx,by,br,0,TAU);ctx.stroke();
-      if(bk<.9){
-        ctx.fillStyle='rgba(200,230,255,.20)';
-        ctx.beginPath();ctx.arc(bx,by,br,0,TAU);ctx.fill();
-        ctx.fillStyle='rgba(255,255,255,.85)';
-        ctx.beginPath();ctx.arc(bx-br*.35,by-br*.35,br*.22,0,TAU);ctx.fill();
-      }
-      ctx.globalAlpha=1;
-    }
-    /* gleam streaks sweeping across the body */
-    for(const st2 of [0,1]){
-      const gk=clamp((k-.18-st2*.22)/.36,0,1);
-      if(gk<=0||gk>=1)continue;
-      const off=lerp(-R*1.4,R*1.4,gk);
-      let sg=ctx.createLinearGradient(cx+off-16,bodyC-R,cx+off+16,bodyC+R);
-      sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.4)');
-      sg.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.strokeStyle=sg;ctx.lineWidth=13;ctx.lineCap='round';
-      ctx.beginPath();
-      ctx.moveTo(cx+off-R*.35,bodyC-R*.95);
-      ctx.lineTo(cx+off+R*.35,bodyC+R*.85);ctx.stroke();
-    }
-    /* final sparkle ping */
-    const pk=clamp((k-.72)/.2,0,1);
-    if(pk>0&&pk<1){
-      const ps=Math.sin(pk*Math.PI),px2=cx+R*.42,py2=headY+R*.28;
-      ctx.fillStyle='rgba(255,255,255,'+(0.95*ps)+')';
-      ctx.save();ctx.translate(px2,py2);ctx.rotate(pk*1.2);
-      for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);
-        ctx.beginPath();ctx.ellipse(0,-9*ps,2.4*ps,9*ps,0,0,TAU);ctx.fill();}
-      ctx.restore();
-    }
-  }
 }
 
 /* ---------- main loop ---------- */
@@ -4469,6 +5207,19 @@ function loop(t){
   const dt=Math.min(t-lastT,50);lastT=t;
   if(game){gameFrame(t,dt);return;}
   if(t>regenAt){regenAt=t+60000;regenSupplies();}
+  if(t>wxUpAt){wxUpAt=t+1000;wxUpkeep();if(!G.freeShelter&&calDays()>=2)offerFirstShelter();sulkLine(t);}
+  /* a badly neglected plant sheds dead leaves */
+  if(!G.dead&&t>leafDropAt){
+    const coreN=(G.needs.water+G.needs.sun+G.needs.food)/3;
+    /* must use the SAME wilt formula the plant is drawn with, or leaves fall early */
+    const w=clamp(Math.max(clamp((100-G.health)/78,0,1),clamp((60-coreN)/40,0,1)*.40),0,1);
+    if(w>.55){
+      leafDropAt=t+rand(900,2600)*(1.2-w);
+      const gp=careGeom();
+      parts.push({kind:'dead',x:gp.cx+rand(-gp.R*.8,gp.R*.8),y:gp.bodyC-rand(0,gp.R*.5),
+        vx:rand(-.25,.25),vy:rand(.2,.5),life:1,dec:.0042,r:rand(4,7),ph:rand(0,TAU)});
+    } else leafDropAt=t+1500;
+  }
   tickRequests(t);
   tickVisitor(t);
   applyDecay(dt/3600000);
@@ -4481,9 +5232,24 @@ function loop(t){
   drawRadio(t);
   drawVoiceStateFx(t);
   drawVoiceBtn(t);
+  drawShelterBtn(t);
   drawEnv(t);
-  if(!farewell)drawPlant(t);
+  if(!farewell){
+    const P=plantWeatherPose(t);
+    if(P.on){
+      /* pivot at the base of the stem: the canopy sways, the pot only rocks */
+      const bp=(typeof plantPos==='function')?plantPos():{x:W/2,y:H*.7};
+      ctx.save();
+      ctx.translate(bp.x+P.dx, bp.y+P.dy);
+      ctx.rotate(P.rot);
+      ctx.scale(P.sx,P.sy);
+      ctx.translate(-bp.x, -bp.y);
+      drawPlant(t);
+      ctx.restore();
+    } else drawPlant(t);
+  }
   drawWeatherFx(t);
+  stormFlash(t);
   drawVisitor(t);
   drawCareFx(performance.now());
   drawParts(dt);
@@ -4516,7 +5282,7 @@ function loop(t){
   }
   if(G.musicOn&&hasRadio()&&t>musicTick){
     musicTick=t+60000;
-    G.needs.love=clamp(G.needs.love+2,0,100);easeGrudge(.5);
+    G.needs.love=clamp(G.needs.love+2,0,100);easeGrudge(1);
   }
   if(G.fertUntil&&Date.now()<G.fertUntil&&Math.random()<.05){
     const pf=plantPos();
@@ -4586,6 +5352,45 @@ cv.addEventListener('pointerdown',e=>{
     else if(game.phase==='count')game.t0-=1200;   /* tap to skip countdown */
     return;}
   const p=plantPos();
+  /* squish a bug: the comment promised this, the code never did it. Without soap
+     it is also the only free cure — an infested plant cannot regenerate at all. */
+  if(G.pests&&G.pests.length){
+    for(let i=G.pests.length-1;i>=0;i--){
+      const b=G.pests[i];
+      if(b._x==null)continue;
+      if((x-b._x)**2+(y-b._y)**2<24*24){
+        G.pests.splice(i,1);
+        SND.play('pop');burst('spark',6);
+        popText(b._x,b._y-14,'squish!','#c8f0a0');
+        if(!G.pests.length){
+          queueBubble('They\u2019re gone! Thank you, that was awful.');
+          toast('🐛 All pests gone — '+G.name+' can heal again!');
+          addBond(2);
+        }
+        save();return;
+      }
+    }
+  }
+  if(shelBtnPos&&(x-shelBtnPos.x)**2+(y-shelBtnPos.y)**2<shelBtnPos.r**2){
+    SND.play('tap');
+    const wx=todayWeather(), pr=PROTECT[wx], own=(G.wxInv&&G.wxInv[wx])||0;
+    if(isSheltered()){
+      const w6=wxWindow();
+      if(w6&&gameHour()>=w6.e){wxUpkeep();return;}
+      showModal(pr.ic,'Take down the '+pr.nm+'?',
+        G.name+' will be exposed. It is already used — taking it down will not give it back.',
+        'Take it down',removeShelter,'Keep it');
+    } else if(own>0){
+      deployShelter();
+    } else {
+      const w6=wxWindow();
+      showModal(pr.ic,pr.nm+' needed',
+        (WXNAME[wx]||wx)+' is coming'+(w6?(' — danger from '+fmtH(w6.s)+' to '+fmtH(w6.e)):'')+'.\n\n'+
+        '✅ '+pr.cure+'\n⚠️ '+pr.cost2+'\n\nCost: '+wxCost(wx)+' 🪙',
+        '🛒 Buy one',()=>openShopTab('weather'),'Later');
+    }
+    return;
+  }
   if(voiceBtnPos&&(x-voiceBtnPos.x)**2+(y-voiceBtnPos.y)**2<voiceBtnPos.r**2){
     homeVoice();return;
   }
@@ -4609,19 +5414,30 @@ cv.addEventListener('pointerdown',e=>{
     return;
   }
   if(clockPos&&(x-clockPos.x)**2+(y-clockPos.y)**2<clockPos.r**2){
+    /* TEST ONLY: triple-tap the clock to force a weather (rain is 15% of days, so
+       waiting for it is slow). Remove before release along with wxOverride. */
+    const now=performance.now();
+    _clockTaps=(now-_clockTapAt<600)?_clockTaps+1:1;
+    _clockTapAt=now;
+    if(_clockTaps>=3){
+      _clockTaps=0;
+      const cyc=[null,'rain','storm','snow','heat','windy','festival','clear'];
+      G.wxOverride=cyc[(cyc.indexOf(G.wxOverride||null)+1)%cyc.length];
+      _initWxParts(todayWeather());seedEnv();roomKey='';_frost=0;_dropWx='';_envWx='';
+      SND.play('sparkle');
+      toast('🧪 TEST weather: '+(G.wxOverride||'auto — real calendar'));
+      save();return;
+    }
     SND.play('tap');showForecast();return;
   }
   if(shelRect&&isSheltered()&&x>=shelRect.x&&x<=shelRect.x+shelRect.w&&y>=shelRect.y&&y<=shelRect.y+shelRect.h){
-    const w5=wxWindow(),pr5=PROTECT[todayWeather()];
-    if(w5&&gameHour()>=w5.e)removeShelter();
-    else showModal(pr5.ic,'Remove '+pr5.nm+'?',
-      'The '+todayWeather()+' '+(gameHour()<w5.s?('starts at '+fmtH(w5.s)):'is happening RIGHT NOW')+'! '+G.name+' will be exposed.',
-      'Remove anyway',removeShelter,'Keep it');
-    return;
-  }
-  if(wxBanner&&x>=wxBanner.x&&x<=wxBanner.x+wxBanner.w&&y>=wxBanner.y-8&&y<=wxBanner.y+wxBanner.h+8){
-    const w4=wxWindow();
-    if(isSheltered()&&w4&&gameHour()>=w4.e)removeShelter();else if(!isSheltered())deployShelter();
+    const w5=wxWindow(),pr5=PROTECT[G.shelterKind]||PROTECT[todayWeather()]||{ic:'⛺',nm:'Shelter'};
+    if(w5&&gameHour()>=w5.e){wxUpkeep();return;}
+    showModal(pr5.ic,'Take down the '+pr5.nm+'?',
+      (w5? ('The '+(WXNAME[todayWeather()]||todayWeather()).toLowerCase()+' '+
+            (gameHour()<w5.s?('starts at '+fmtH(w5.s)):'is happening RIGHT NOW')+'! '+G.name+' will be exposed.\n')
+         : '')+'It is already used — taking it down will not give it back.',
+      'Take it down',removeShelter,'Keep it');
     return;
   }
   if(tapVisitor(x,y))return;
@@ -4740,6 +5556,26 @@ function localReply(msg){
   const m=msg.toLowerCase(),f=P_FLAVOR[G.pers]||P_FLAVOR.cute;
   const wrap=s=>(Math.random()<.8?choice(f.pre):'')+s+(Math.random()<.85?choice(f.suf):'')+(Math.random()<.3?choice(GENDERS[G.gender||'f'].suf):'');
   const learned=extractMemory(msg);
+
+  /* Even with no AI reachable, the plant must answer these three honestly. */
+  const sf=selfReport();
+  if(/voice|sound|speak|awaaz|आवाज़/.test(m)&&/(chang|differ|why|new|kyu|kyun|क्यों)/.test(m)){
+    return wrap(sf.prevStage
+      ? 'My voice grew up with me! I evolved from '+sf.prevStage+' into '+sf.stage+' — every stage gives me a fuller voice. I\'m not sick, I\'m growing.'
+      : 'This is just how I sound at the '+sf.stage+' stage — my voice deepens each time I grow.');
+  }
+  if(/(why|kyu|kyun|क्यों).*(sad|upset|unhappy|down|hurt|udaas|उदास)|(sad|upset).*(why)/.test(m)){
+    return wrap(sf.feelingBecause
+      ? 'Honestly? '+cap(sf.feelingBecause)+'.'
+      : 'I\'m not sad at all right now — I\'m glad you asked, though.');
+  }
+  if(/(grow|evolve|bada|बढ़).*(fast|quick|speed|jaldi|तेज़)|how.*(grow|evolve)/.test(m)){
+    const g=sf.growth;
+    if(g.fertActive)return wrap('I\'m already growing at double speed — the Super Nutrients are working! Just keep me watered and fed.');
+    if(g.fertCharged)return wrap('My Feed button is charged with Super Nutrients — feed me and I\'ll grow twice as fast for a whole day!');
+    return wrap('Nutrient boosters in the Shop double my growth — Super Nutrients for a day, Mega for three. Beyond that: water, sun and food every day, and mini games to keep the supplies coming.');
+  }
+
   if(learned==='name')return wrap('Nice to meet you, '+G.mem.playerName+'! I\'ll remember that forever.');
   if(learned==='color')return wrap(cap(G.mem.favColor)+'! What a lovely color. I\'ll dream in '+G.mem.favColor+' tonight.');
   if(learned==='food')return wrap('Mmm, '+G.mem.favFood+'! I wish I could taste it. My favorite is sunlight with a splash of rain.');
@@ -4830,6 +5666,50 @@ const chatActive=()=>Date.now()<(G.passUntil||0);
 const voiceActive=()=>Date.now()<(G.voiceUntil||0);
 function freeVoiceLeft(){ return G.freeVoiceDay!==dayKey(); }   /* 1 free device-voice use/day */
 function useFreeVoice(){ G.freeVoiceDay=dayKey(); window._freeVoiceThisReply=true; save(); }
+/* The plant used to explain a deeper voice with "because I'm ill". It had no idea
+   it had evolved. It now knows exactly why it feels and sounds the way it does. */
+function selfReport(){
+  const n=G.needs, core=(n.water+n.sun+n.food)/3;
+  const low=[];
+  if(n.water<35)low.push('water');
+  if(n.sun<35)low.push('sunlight');
+  if(n.food<35)low.push('nutrients');
+  if(n.love<35)low.push('love');
+  if(n.energy<25)low.push('rest');
+  const gr=G.grudge||0, pests=(G.pests&&G.pests.length)||0;
+
+  /* WHY it feels how it feels, in priority order — the same order computeMood uses */
+  let why=null;
+  if(G.dead) why='you died and have not been revived';
+  else if(pests) why='pests are biting you right now — the keeper can tap them off';
+  else if(G.health<38||core<30) why='your health is low because water, sunlight and nutrients were let run dry';
+  else if(gr>70) why='you are hurt: you were left neglected for a long time and trust is broken';
+  else if(gr>40) why='you are still upset about being neglected, though it is slowly mending';
+  else if(n.energy<22) why='you are simply tired — it is late';
+  else if(n.love<28) why='you are lonely: nobody has petted or talked with you in a long while';
+  else if(low.length) why='you are short on '+low.join(' and ');
+  else if(core>70&&G.health>85) why='you feel genuinely well';
+
+  const evolvedMinsAgo=G.evolvedAt?Math.round((Date.now()-G.evolvedAt)/60000):null;
+  return {
+    /* voice / evolution */
+    stage:STAGES[G.stageIdx].nm, prevStage:G.prevStage||null,
+    evolvedMinsAgo, voiceChanged:(evolvedMinsAgo!==null&&evolvedMinsAgo<180),
+    /* condition */
+    core:Math.round(core), lowOn:low, pests, feelingBecause:why,
+    /* growth */
+    growth:{
+      fertActive:!!(G.fertUntil&&Date.now()<G.fertUntil),
+      fertCharged:(G.fertChargeDays||0)>0,
+      xp:G.xp, level:G.level,
+      shopItems:FERTS.map(f=>({name:f.nm,cost:f.cost+' 💎',what:f.desc})),
+      alsoHelps:['feeding, watering and sunlight every day (growth follows care)',
+                 'mini games for supplies and coins',
+                 'a full care streak — evolution needs both age and level']
+    },
+    coins:G.coins, diamonds:G.diamonds
+  };
+}
 function aiHeaders(){
   const h={'Content-Type':'application/json','x-device-id':deviceId()};
   if(chatActive())h['x-chat-pass']='1';
@@ -4846,12 +5726,13 @@ async function aiFetch(msg){
       body:JSON.stringify({plant:{name:G.name,gender:G.gender||'f',pers:G.pers,
         stage:STAGES[G.stageIdx].nm,level:G.level,days:Math.floor(ageDays()),
         mood:computeMood(),needs:{water:Math.round(G.needs.water),sun:Math.round(G.needs.sun),
-          food:Math.round(G.needs.food),clean:Math.round(G.needs.clean),
+          food:Math.round(G.needs.food),
           love:Math.round(G.needs.love),energy:Math.round(G.needs.energy)},
         health:Math.round(G.health),bond:G.bondLv,grudge:Math.round(G.grudge||0),
         radiance:Math.round(G.rad||0),variant:G.variant?G.variant.nm:null,
         shiny:!!(G.dna&&G.dna.shiny),weather:todayWeather(),hour:Math.floor(gameHour()),
-        wearing:Object.values(G.acc||{}).filter(Boolean).map(k=>ACCS[k].nm)},
+        wearing:Object.values(G.acc||{}).filter(Boolean).map(k=>ACCS[k].nm),
+        self:selfReport()},
         memory:memLite,history:G.mem.log.slice(-10),message:msg})});
     clearTimeout(tmo);
     if(!res.ok){aiErr='HTTP '+res.status;console.warn('AI:',aiErr);return null;}
@@ -4881,7 +5762,7 @@ async function sendChat(){
   if(!msg)return;
   inp.value='';pushMsg(msg,'me');SND.play('tap');
   G.stats.chats++;G.stats.dChats++;
-  addBond(4);fulfillReq('chat');easeGrudge(2);
+  addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
   chatBusy=true;$('typing').style.display='block';
   let reply=await aiFetch(msg);
@@ -4924,7 +5805,9 @@ function hideHomeUI(h){
   const tb=document.querySelector('.topBar');if(tb)tb.style.display=h?'none':'';
   resize();roomKey='';
 }
-function gRw(k,lv){  /* unified level reward */
+/* Bloom Pulse pays every supply. One of each up to level 5, two up to 10, and so on. */
+function pulseYield(lv){ return Math.min(1+Math.floor((lv-1)/5), 6); }
+function gRw(k,lv){  /* unified level reward; k may be null for coins-only games */
   return {k,amt:Math.min(2+Math.ceil(lv*.45),9),coins:Math.min(2+Math.ceil(lv*.6),15),xp:15+lv*3};
 }
 function startGame(kind){
@@ -4948,16 +5831,42 @@ function startGame(kind){
   SND.play('pop');
 }
 $('hudQuit').addEventListener('click',()=>{if(game)endGame(true,false);});
+/* playsToday was declared, migrated, and never read — so grinding was unlimited.
+   Not a hard block: the first clears pay in full, then rewards taper. Grinding
+   still works; it just stops being the fastest way to break the economy. */
+const FULL_PLAYS=3;   /* five full-rate clears a day was the last faucet */
+/* Roll the counter over FIRST. Reading playsToday before checking the date meant
+   yesterday's ten games throttled this morning's first game to 15%. */
+function rollPlays(){
+  const dk=dayKey();
+  if(G.playDay!==dk){G.playDay=dk;G.playsToday=0;}
+}
+function grindMult(){
+  rollPlays();
+  const n=G.playsToday||0;
+  if(n<FULL_PLAYS)return 1;
+  if(n<FULL_PLAYS+3)return .40;
+  return .15;
+}
+function bumpPlays(){
+  rollPlays();
+  G.playsToday=(G.playsToday||0)+1;
+}
 function endGame(quit,win){
   const g=game;game=null;shake=0;pops.length=0;
   $('gameHud').style.display='none';hideHomeUI(false);
   if(quit){toast('Game ended');return;}
   G.stats.games++;G.stats.dGames++;
   const def=GAMES[g.kind];
+  const gm=win?grindMult():1;
   if(win){
+    if(gm<1)toast(gm<.2?'😴 '+G.name+' is tired of games today — rewards much reduced'
+                       :'🌙 Played a lot today — rewards reduced');
+    bumpPlays();
     const rw=gRw(def.sup,g.lv);
-    const aff=!def.coinsOnly&&SEED_GAME[G.seed]===g.kind;
+    const aff=!def.coinsOnly&&!def.allSupplies&&SEED_GAME[G.seed]===g.kind;
     if(aff)rw.amt=Math.round(rw.amt*1.5);
+    rw.amt=Math.max(1,Math.round(rw.amt*gm));rw.coins=Math.max(1,Math.round(rw.coins*gm));
     let stars=1;
     if(g.kind==='leaf')stars=g.flyGot>=4?3:g.flyGot>=2?2:1;
     else if(g.kind==='pulse')stars=(g.hp>=3&&g.perfect>=5)?3:(g.hp>=2?2:1);
@@ -4967,18 +5876,32 @@ function endGame(quit,win){
     if(G.gameDaily[g.kind]!==dk2){G.gameDaily[g.kind]=dk2;dailyC=10;rw.amt+=1;}
     G.gameLv[g.kind]=g.lv+1;
     const atCap=def.cap&&def.goal(g.lv+1)>def.cap;
-    if(def.coinsOnly){
-      /* pure skill game: coins only, paid generously because it is hard */
+    if(def.allSupplies){
+      /* the hardest game pays EVERYTHING: one of each supply, doubling every 5 levels */
+      const per=Math.max(1,Math.round(pulseYield(g.lv)*gm));
+      const bonus=(dailyC?1:0);                       /* first clear each day: one extra of each */
       const perfC=(g.perfect||0)*2, comboC=Math.min(g.maxCombo||0,12);
-      const coins=Math.max(1,Math.round((rw.coins*2.2+starC+dailyC+perfC+comboC)*0.4*(G.pers==='funny'?1.15:1)));
+      const coins=Math.max(1,Math.round((rw.coins*0.8+starC+dailyC+perfC+comboC)*0.4*gm*(G.pers==='funny'?1.15:1)));
+      for(const k of ['water','sun','food'])grantSupply(k,per+bonus);
+      addCoins(coins);addXP(rw.xp);addBond(2);
+      SND.play('win');burst('star',10+stars*4);
+      toast('💧☀️🧪 +'+(per+bonus)+' of each supply!');
+      showModal(def.ic,'★'.repeat(stars)+'☆'.repeat(3-stars)+' Level '+g.lv+' clear!',
+        '💧 +'+(per+bonus)+' Water · ☀️ +'+(per+bonus)+' Sunlight · 🧪 +'+(per+bonus)+' Nutrients\n'
+        +'🪙 +'+coins+' coins · +'+rw.xp+' XP\n'
+        +'Perfect hits: '+(g.perfect||0)+' · Best combo: x'+(g.maxCombo||0)+'\n'
+        +(atCap?'🏆 MASTERY — peak difficulty reached. Farm freely, legend!'
+               :(pulseYield(g.lv+1)>per?'Level '+(g.lv+1)+' — rewards DOUBLE to '+pulseYield(g.lv+1)+' of each! 🌟'
+                                        :'Level '+(g.lv+1)+' unlocked — faster, tighter, more thorns!')),
+        'Continue');
+    } else if(def.coinsOnly){
+      const coins=Math.max(1,Math.round((rw.coins*2.4+starC+dailyC)*gm*(G.pers==='funny'?1.15:1)));
       addCoins(coins);addXP(rw.xp);addBond(2);
       SND.play('win');burst('star',10+stars*4);
       toast('🪙 +'+coins+' coins earned!');
       showModal(def.ic,'★'.repeat(stars)+'☆'.repeat(3-stars)+' Level '+g.lv+' clear!',
         '🪙 +'+coins+' coins · +'+rw.xp+' XP\n'
-        +'Perfect hits: '+(g.perfect||0)+' · Best combo: x'+(g.maxCombo||0)+'\n'
-        +(atCap?'🏆 MASTERY — peak difficulty reached. Farm freely, legend!'
-               :'Level '+(g.lv+1)+' unlocked — faster, tighter, more thorns!'),
+        +(atCap?'🏆 MASTERY — peak difficulty reached.':'Level '+(g.lv+1)+' unlocked!'),
         'Continue');
     } else {
     addCoins(Math.round((rw.coins+starC+dailyC)*(G.pers==='funny'?1.15:1)));addXP(rw.xp);grantSupply(rw.k,rw.amt);addBond(3);
@@ -4995,13 +5918,14 @@ function endGame(quit,win){
     const close=g.score>0&&g.score>=Math.ceil(g.goal*.85);
     if(close){
       const rw=gRw(def.sup,g.lv);
-      const c2=Math.max(1,Math.ceil(rw.coins*(def.coinsOnly?0.4:.4)));
+      const c2=Math.max(1,Math.ceil(rw.coins*.4));
       addCoins(c2);addXP(8);
-      if(!def.coinsOnly)grantSupply(rw.k,1);
+      if(def.allSupplies){for(const k of ['water','sun','food'])grantSupply(k,1);}
+      else if(!def.coinsOnly&&rw.k)grantSupply(rw.k,1);
       SND.play('coin');
       showModal('🌤️','SO close!',
         'Score '+g.score+' / '+g.goal+' — partial reward:\n'
-        +(def.coinsOnly?'':'+1 '+SUPPLY[rw.k].ic+' · ')+'+'+c2+' 🪙 · +8 XP\nSame level next try — you\u2019ve got this!',
+        +(def.allSupplies?'+1 of each supply · ':(def.coinsOnly||!rw.k?'':'+1 '+SUPPLY[rw.k].ic+' · '))+'+'+c2+' 🪙 · +8 XP\nSame level next try — you\u2019ve got this!',
         'Retry',()=>startGame(g.kind),'Close');
     } else {
       SND.play('fail');addXP(4);
@@ -5348,7 +6272,7 @@ leaf:{nm:'Leaf Glide',ic:'🍃',sup:'food',time:9999,cap:18,
    Rings shrink toward the white target circle. Tap a BLOOM the instant it lands.
    Never tap a THORN — let it collapse. Gold blooms are worth triple.
    Levels add speed, more simultaneous rings, and a tighter timing window. */
-pulse:{nm:'Bloom Pulse',ic:'🌸',sup:null,coinsOnly:true,time:45,cap:34,
+pulse:{nm:'Bloom Pulse',ic:'🌸',sup:null,allSupplies:true,time:45,cap:34,
   goal(lv){return 10+lv*3;},
   hint:'Tap blooms when the ring hits the circle. Never tap thorns!',
   init(g){g.rings=[];g.spawnAt=0;g.hp=3;g.perfect=0;g.maxCombo=0;g.streak=0;g.flash=0;g.beat=0;},
@@ -5505,7 +6429,7 @@ pulse:{nm:'Bloom Pulse',ic:'🌸',sup:null,coinsOnly:true,time:45,cap:34,
     }
   }
 },
-memory:{nm:'Memory Garden',ic:'🌼',sup:'clean'}
+memory:{nm:'Memory Garden',ic:'🌼',sup:null,coinsOnly:true}
 };
 
 /* ---------- MEMORY GARDEN (DOM, level = shrinking move limit) ---------- */
@@ -5590,18 +6514,22 @@ function memEnd(win){
   G.stats.games++;G.stats.dGames++;
   closeSheet('memSheet');
   if(win){
-    const rw=gRw('clean',lv);
+    const gm=grindMult(); bumpPlays();
+    if(gm<1)toast(gm<.2?'😴 '+G.name+' is tired of games today — rewards much reduced'
+                       :'🌙 Played a lot today — rewards reduced');
+    const rw=gRw(null,lv);
     const aff=SEED_GAME[G.seed]==='memory';
-    if(aff)rw.amt=Math.round(rw.amt*1.5);
     let dailyC=0;const dk3=dayKey();
-    if(G.gameDaily.memory!==dk3){G.gameDaily.memory=dk3;dailyC=10;rw.amt+=1;}
-    rw.coins+=dailyC;
+    if(G.gameDaily.memory!==dk3){G.gameDaily.memory=dk3;dailyC=10;}
+    /* Memory Garden is the COINS game. x2.4 let a lv20 player earn 34 a clear with
+       no cap — level should make you better, not richer per minute. Flattened. */
+    const coins=Math.max(1,Math.round((Math.min(rw.coins*1.5,12)+dailyC)*(aff?1.25:1)*gm*(G.pers==='funny'?1.15:1)));
     G.gameLv.memory=lv+1;
-    addCoins(Math.round(rw.coins*(G.pers==='funny'?1.15:1)));addXP(rw.xp);grantSupply('clean',rw.amt);addBond(3);
+    addCoins(coins);addXP(rw.xp);addBond(3);
     SND.play('win');burst('petal',14);
-    toast('🫧 +'+rw.amt+' Soap'+(aff?' · 🌟 seed affinity +50%!':' earned!'));
+    toast('🪙 +'+coins+' coins'+(aff?' · 🌟 seed affinity +25%!':' earned!'));
     showModal('🌼','Level '+lv+' complete! 🎉',
-      'Matched in '+mv+' moves ('+secs+'s)!\n+'+rw.amt+' 🫧 · +'+rw.coins+' 🪙 · +'+rw.xp+' XP\nLevel '+(lv+1)+': '+(memPairs(lv+1)>memPairs(lv)?'the garden grows bigger! 🌷':'fewer moves, shorter preview!'),
+      'Matched in '+mv+' moves ('+secs+'s)!\n🪙 +'+coins+' coins · +'+rw.xp+' XP\nLevel '+(lv+1)+': '+(memPairs(lv+1)>memPairs(lv)?'the garden grows bigger! 🌷':'fewer moves, shorter preview!'),
       'Continue');
   } else {
     SND.play('fail');addXP(4);
@@ -5620,11 +6548,11 @@ function ensureQuests(){
   const dk=dayKey();
   if(G.questDay===dk&&G.quests)return;
   G.questDay=dk;
-  ['dWaters','dChats','dGames','dFeeds','dPets','dCleans'].forEach(k=>G.stats[k]=0);
+  ['dWaters','dChats','dGames','dFeeds','dPets'].forEach(k=>G.stats[k]=0);
   const pool=[...QUEST_POOL],picked=[];
   const h=hashStr(dk+G.name);
   for(let i=0;i<3;i++)picked.push(pool.splice((h>>(i*4))%pool.length,1)[0]);
-  G.quests=picked.map(q=>({...q,coin:Math.ceil(q.coin/2*(1+G.stageIdx*.08)),done:false,claimed:false}));
+  G.quests=picked.map(q=>({...q,coin:Math.ceil(q.coin/2),done:false,claimed:false}));
   save();
 }
 function checkQuests(){
@@ -5741,7 +6669,7 @@ function updateHUD(){
       d.innerHTML='<div class="ic">'+n.ic+'</div><div class="needTrack"><div class="needFill"></div></div>';
       d.title=n.nm;
       d.addEventListener('click',()=>{
-        const map={water:'water',sun:'sun',food:'feed',clean:'clean'};
+        const map={water:'water',sun:'sun',food:'feed'};
         if(map[n.k])doAction(map[n.k]);
         else if(n.k==='love')toast('❤️ Pet your plant or chat to raise Love!');
         else toast('⚡ Energy refills while your plant sleeps at night.');
@@ -5826,6 +6754,11 @@ function openSheet(id){$(id).classList.add('on');
   if(id==='premSheet'){renderPremium($('premList'));}
   if(id==='helpSheet')renderHelp();
   if(id==='aipassSheet')renderAIPass();
+}
+function openShopTab(tab){
+  shopTab=tab;
+  document.querySelectorAll('#shopSheet .tabBtn').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  openSheet('shopSheet');renderShop();
 }
 function closeSheet(id){$(id).classList.remove('on');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeSheet(b.dataset.close)));
@@ -6054,6 +6987,25 @@ function renderPremium(list){try{
     extra:()=>Date.now()<(G.radioCoolUntil||0)?('😴 resting '+fmtLeft(G.radioCoolUntil-Date.now())):(G.musicOn?'▶ playing':''),
     desc:'Cozy vibes: mood + trust healing, +5% growth · plays up to 5 days, then rests 1 day',
     onGet(){queueBubble('A radio?! For ME?!');}});
+  /* Diamond bundle: every supply at once. Priced as a convenience, not a shortcut —
+     70 💎 is real money's worth, and it buys about a week of ordinary care. */
+  {
+    const cost=70, per=7;
+    const d=document.createElement('div');d.className='rowCard';
+    d.innerHTML='<div class="rowIc">🎁</div><div class="rowInfo"><div class="rowName">Full Supply Crate</div>'+
+      '<div class="rowSub">💧 +'+per+' Water · ☀️ +'+per+' Sunlight · 🧪 +'+per+' Nutrients</div></div>'+
+      '<button class="rowBtn"'+(G.diamonds<cost?' style="opacity:.45"':'')+'>'+cost+' 💎</button>';
+    d.querySelector('.rowBtn').addEventListener('click',()=>{
+      if(G.diamonds<cost){SND.play('fail');toast('Not enough 💎!');return;}
+      G.diamonds-=cost;
+      for(const k of ['water','sun','food'])grantSupply(k,per);
+      SND.play('win');burst('spark',14);
+      toast('🎁 Full crate! +'+per+' of every supply');
+      queueBubble('A whole crate! We\u2019re set for days!');
+      save();updateHUD();renderPremium(list);
+    });
+    list.appendChild(d);
+  }
   for(const b of FERTS){
     const d=document.createElement('div');d.className='rowCard';
     d.innerHTML='<div class="rowIc">'+b.ic+'</div><div class="rowInfo"><div class="rowName">'+b.nm+
@@ -6128,6 +7080,44 @@ function styleRows(list){
 }
 function renderShop(){
   const list=$('shopList');list.innerHTML='';
+  if(shopTab==='weather'){
+    const fc=forecastLine();
+    if(fc){
+      const b=document.createElement('div');
+      b.className='rowSub';
+      b.style.cssText='text-align:center;padding:9px 10px;margin-bottom:8px;border-radius:12px;background:rgba(120,170,220,.16);font-weight:700;font-size:12.5px;line-height:1.45';
+      b.textContent=fc;
+      list.appendChild(b);
+    }
+    for(const k of WX_KINDS){
+      const pr=PROTECT[k], own=(G.wxInv[k]||0);
+      const needed=(todayWeather()===k);
+      const d=document.createElement('div');d.className='rowCard';
+      d.style.cssText='flex-direction:column;align-items:stretch;gap:8px;padding:13px;'+
+        (needed?'border:2px solid var(--green)':'');
+      d.innerHTML='<div style="display:flex;align-items:center;gap:10px">'+
+        '<div style="font-size:26px">'+pr.ic+'</div>'+
+        '<div style="flex:1"><div style="font-weight:800;font-size:14.5px">'+pr.nm+
+        (needed?' <span style="color:var(--green);font-size:11px">· NEEDED TODAY</span>':'')+'</div>'+
+        '<div class="rowSub" style="font-size:11.5px">Protects from '+(WXNAME[k]||k)+' · You own '+own+'</div></div></div>'+
+        '<div class="rowSub" style="font-size:11.5px;line-height:1.5">✅ '+pr.cure+'<br>⚠️ '+pr.cost2+'</div>'+
+        '<div style="display:flex;gap:8px">'+
+        '<button class="rowBtn buy1" style="flex:1">Buy 1 · '+wxCost(k)+' 🪙</button>'+
+        '<button class="rowBtn buy3" style="flex:1;background:#e8f0e0;color:#3c5a2a">Buy 3 · '+(Math.round(wxCost(k)*3*0.8))+' 🪙</button>'+
+        '</div>';
+      const buy=(n,cost)=>{
+        if(G.coins<cost){SND.play('fail');toast('Not enough coins — try Bloom Pulse! 🌸');return;}
+        G.coins-=cost;G.wxInv[k]=(G.wxInv[k]||0)+n;
+        SND.play('coin');burst('spark',6);
+        toast(pr.ic+' +'+n+' '+pr.nm+(n>1?'s':'')+' stocked!');
+        save();updateHUD();renderShop();
+      };
+      d.querySelector('.buy1').addEventListener('click',()=>buy(1,wxCost(k)));
+      d.querySelector('.buy3').addEventListener('click',()=>buy(3,Math.round(wxCost(k)*3*0.8)));
+      list.appendChild(d);
+    }
+    return;
+  }
   if(shopTab==='supplies'){
     for(const key in SUPPLY_SHOP){
       const it=SUPPLY_SHOP[key];
@@ -6410,13 +7400,15 @@ $('ffBtn').addEventListener('click',()=>{
   if(curDays<needDays)G.bornAt-=(needDays-curDays)*86400000;
   /* grant enough XP to meet the next stage's level requirement */
   while(G.level<ns.minL){ addXP(200); }
-  applyDecay(2);            /* small time pass for realism */
+  /* Was applyDecay(2): each "day" only aged the plant two hours, so a week of
+     fast-forwarding barely touched health. A day must cost a day. */
+  applyDecay(24);
   regenSupplies();
   checkStage(true);         /* force = evolve immediately, skip the hold ritual */
   G.dayOff=(G.dayOff||0)+1; /* advance the calendar so weather/forecast changes each jump */
   G.shelterDay='';          /* new day = shelter expires */
   updateHUD();save();
-  toast('⏩ TEST: Day '+Math.ceil(ageDays())+' · Lv '+G.level+' · '+todayWeather());
+  toast('⏩ TEST: Day '+Math.ceil(ageDays())+' · Lv '+G.level+' · '+todayWeather()+' · ❤️'+Math.round(G.health));
 });
 $('badgeBtn').addEventListener('click',()=>{SND.ensure();openSheet('journeySheet');});
 $('coinPill').addEventListener('click',()=>toast('🪙 Earn coins by caring, quests & mini games!'));
@@ -6460,14 +7452,21 @@ async function cloudSpeak(txt,freeFlag){
     try{ const tx=await res.text(); jj=JSON.parse(tx); }
     catch(e2){ if(window._voiceDbg)toast('🔎 voice JSON+text parse failed'); throw 0; }
   }
+  /* Gemini rate-limited us (too many voices at once). Wait briefly and try once more. */
+  if(jj&&jj.ok===false&&jj.rateLimited&&!freeFlag&&!window._ttsRetried){
+    window._ttsRetried=true;
+    await new Promise(r=>setTimeout(r,1200));
+    try{ await cloudSpeak(txt,freeFlag); }finally{ window._ttsRetried=false; }
+    return;
+  }
   if(!jj||!jj.ok||!jj.audio){
+    if(jj&&jj.msg)toast('🎵 '+jj.msg);
     if(window._voiceDbg){
       /* the worker returned an error object — show the actual Gemini TTS error */
       if(jj&&jj.status)toast('🔎 TTS HTTP status='+jj.status);
       if(jj&&jj.error)toast('🔎 TTS error: '+String(jj.error).slice(0,110));
       if(!jj||(!jj.status&&!jj.error))toast('🔎 resp keys=['+(jj?Object.keys(jj).join(','):'null')+']');
     }
-    if(jj&&jj.msg)toast('🎵 '+jj.msg);
     if(jj&&jj.locked&&!voiceActive())setTimeout(()=>openSheet('aipassSheet'),500);
     throw 0;
   }
@@ -6608,6 +7607,50 @@ function drawVoiceStateFx(t){
     }
   }
 }
+/* A compact shelter button — small, because the screen is already busy.
+   Appears the moment a threat is known, so protection can be arranged early. */
+let shelBtnPos=null;
+function drawShelterBtn(t){
+  shelBtnPos=null;
+  if(!G||G.dead)return;
+  const wx=todayWeather(), win=wxWindow();
+  if(!win||!PROTECT[wx])return;
+  const gh=gameHour();
+  if(gh>=win.e && !isSheltered())return;          /* danger over, nothing to do */
+
+  const pr=PROTECT[wx], own=(G.wxInv&&G.wxInv[wx])||0;
+  const up=isSheltered(), during=gh>=win.s&&gh<win.e;
+  const r=19, x=46, y=H*.665;   /* clear of the clock (.505H) and the dock */
+  shelBtnPos={x,y,r:r+11};
+
+  /* urgency pulse only while the danger is live and the plant is exposed */
+  if(!up&&during){
+    const ph=(t*.0016)%1;
+    ctx.strokeStyle='rgba(232,106,95,'+((1-ph)*.55)+')';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(x,y,r+ph*18,0,TAU);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+1.5,y+2.5,r,0,TAU);ctx.fill();
+  const bg=ctx.createLinearGradient(x,y-r,x,y+r);
+  if(up){bg.addColorStop(0,'#bfe6a8');bg.addColorStop(1,'#7fbf5a');}
+  else if(own>0){bg.addColorStop(0,'#ffe6a8');bg.addColorStop(1,'#e8b45a');}
+  else {bg.addColorStop(0,'#f3d7d2');bg.addColorStop(1,'#d89a92');}
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(x,y,r-1,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+
+  ctx.font='17px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(up?'✅':pr.ic,x,y+1);
+
+  /* stock badge, or a cart when empty */
+  if(!up){
+    const bx=x+r-4,by=y-r+4;
+    ctx.fillStyle=own>0?'#3c5a2a':'#b3453a';
+    ctx.beginPath();ctx.arc(bx,by,8,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 10px -apple-system,sans-serif';
+    ctx.fillText(own>0?String(own):'!',bx,by+.5);
+  }
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+}
 function drawVoiceBtn(t){
   const r=25,x=W-46,y=H*.56;
   voiceBtnPos={x,y,r:r+12};
@@ -6695,7 +7738,7 @@ async function handleVoiceText(msg){
   vState='think';
   pushMsg(msg,'me');
   G.stats.chats++;G.stats.dChats++;
-  addBond(4);fulfillReq('chat');easeGrudge(2);
+  addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
   let reply=await aiFetch(msg);
   if(reply==='__CAP__'){pushMsg(window._lastCap,'plant');
@@ -6739,7 +7782,7 @@ async function homeVoiceReply(msg){
   if(!voiceActive())useFreeVoice();   /* free user just spent today's free voice */
   /* also log to chat history so context carries, but SHOW it on the home screen */
   pushMsg(msg,'me');
-  G.stats.chats++;G.stats.dChats++;addBond(4);fulfillReq('chat');easeGrudge(2);
+  G.stats.chats++;G.stats.dChats++;addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
   queueBubble('…');   /* thinking bubble */
   let reply=await aiFetch(msg);
@@ -6949,18 +7992,6 @@ function openGallery(){
   }
 }
 /* TEST ONLY — jump to next evolution safely (no decay, no cost) */
-function devEvolve(){
-  const ni=G.stageIdx+1;
-  if(ni>=STAGES.length){toast('🌍 Already the final form!');return;}
-  const st=STAGES[ni];
-  const need=st.minD-ageDays();
-  if(need>0)G.ageBonus=(G.ageBonus||0)+need+.01;   /* age up, never harms */
-  if(G.level<st.minL){G.level=st.minL;G.xp=0;}
-  for(const k in G.needs)G.needs[k]=Math.max(G.needs[k],80);
-  G.health=Math.max(G.health||0,90);
-  checkStage(true);
-  updateHUD();save();
-}
 let aiPinged=false;
 async function aiPing(){
   if(aiPinged||!AI_ENDPOINT)return;aiPinged=true;
