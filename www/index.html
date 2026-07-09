@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v13.3</div>
+  <div class="credit" id="verTag">Galaxy Master · v13.4</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -5569,6 +5569,12 @@ function localReply(msg){
       ? 'Honestly? '+cap(sf.feelingBecause)+'.'
       : 'I\'m not sad at all right now — I\'m glad you asked, though.');
   }
+  if(/(spot|mark|stain|dhabb|धब्बे|black|kala|काले|patch|leaf|leaves|dying|sick|bimar|बीमार)/.test(m)){
+    const ap=sf.appearance;
+    if(ap&&!ap.looksHealthy)
+      return wrap('You can see them too? '+cap(ap.symptoms[0])+(ap.symptoms.length>1?', and worse':'')+'. '+cap(ap.cause)+'. They fade once I\'m healthy again — water, sun and food.');
+    return wrap('My leaves are clear and green right now — nothing wrong with me at all!');
+  }
   if(/(grow|evolve|bada|बढ़).*(fast|quick|speed|jaldi|तेज़)|how.*(grow|evolve)/.test(m)){
     const g=sf.growth;
     if(g.fertActive)return wrap('I\'m already growing at double speed — the Super Nutrients are working! Just keep me watered and fed.');
@@ -5668,6 +5674,32 @@ function freeVoiceLeft(){ return G.freeVoiceDay!==dayKey(); }   /* 1 free device
 function useFreeVoice(){ G.freeVoiceDay=dayKey(); window._freeVoiceThisReply=true; save(); }
 /* The plant used to explain a deeper voice with "because I'm ill". It had no idea
    it had evolved. It now knows exactly why it feels and sounds the way it does. */
+/* The renderer decides the plant's appearance from `wilt`. The plant itself had no
+   idea what it looked like, so it denied its own black spots. Same formula, one place. */
+function wiltNow(){
+  if(!G)return 0;
+  if(G.dead)return 1;
+  const coreN=(G.needs.water+G.needs.sun+G.needs.food)/3;
+  const sag=clamp((60-coreN)/40,0,1)*.40;
+  const hurt=clamp((100-G.health)/78,0,1);
+  let w=clamp(Math.max(hurt,sag),0,1);
+  const wx=todayWeather(), safe=isProtected(), wi=wxIntensity();
+  if(wx==='heat'&&!safe)w=clamp(w+0.30*wi,0,1);
+  if(wx==='snow'&&!safe)w=clamp(w+0.12*wi,0,1);
+  return w;
+}
+/* Exactly the thresholds drawPlant uses to paint the disease. */
+function visibleSymptoms(){
+  const w=wiltNow(), s=[];
+  if(w>.06)s.push('small dark freckles on your skin');
+  if(w>.22)s.push('yellow rings around the spots');
+  if(w>.34)s.push('your green is fading');
+  if(w>.40)s.push('yellow patches spreading');
+  if(w>.55)s.push('brown crisped edges, and leaves dropping');
+  if(w>.70)s.push('black rotten spots and dry cracks');
+  if(w>.85)s.push('dead tissue flaking away');
+  return {wilt:+w.toFixed(2),list:s};
+}
 function selfReport(){
   const n=G.needs, core=(n.water+n.sun+n.food)/3;
   const low=[];
@@ -5697,6 +5729,20 @@ function selfReport(){
     evolvedMinsAgo, voiceChanged:(evolvedMinsAgo!==null&&evolvedMinsAgo<180),
     /* condition */
     core:Math.round(core), lowOn:low, pests, feelingBecause:why,
+    /* what the keeper can SEE on you right now */
+    appearance:(()=>{
+      const v=visibleSymptoms();
+      if(!v.list.length)return {looksHealthy:true,symptoms:[],cause:null};
+      const wx=todayWeather();
+      let cause;
+      if(G.health<50) cause='your health fell — water, sunlight and nutrients were left to run dry';
+      else if(core<45) cause='you are running dry: your water, sun and nutrient meters are low';
+      else if(wx==='heat'&&!isProtected()) cause='the heatwave is scorching you — a Shade Net would stop it';
+      else if(wx==='snow'&&!isProtected()) cause='the frost is biting you — a Frost Cloche would keep you warm';
+      else cause='neglect earlier left marks that are still healing';
+      return {looksHealthy:false,wilt:v.wilt,symptoms:v.list,cause,
+              healing:'they heal as health climbs back above 60 — water, sun and food'};
+    })(),
     /* growth */
     growth:{
       fertActive:!!(G.fertUntil&&Date.now()<G.fertUntil),
