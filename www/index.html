@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v9.9u</div>
+  <div class="credit" id="verTag">Galaxy Master · v9.9x</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -655,6 +655,62 @@ window._voiceDbg=true;  /* TEST: show why voice fails; remove before release */
 function sttLang(){
   const pick=(typeof G!=='undefined'&&G&&G.voiceInLang)||'en-IN';
   return pick;
+}
+const VOICE_CHOICES=[
+  {id:'',    label:'Default (by personality)'},
+  {id:'Leda',label:'Leda — youthful girl'},
+  {id:'Aoede',label:'Aoede — breezy girl'},
+  {id:'Zephyr',label:'Zephyr — bright girl'},
+  {id:'Vindemiatrix',label:'Vindemiatrix — gentle girl'},
+  {id:'Kore',label:'Kore — firm girl'},
+  {id:'Puck',label:'Puck — upbeat boy'},
+  {id:'Charon',label:'Charon — calm boy'},
+  {id:'Fenrir',label:'Fenrir — lively boy'},
+  {id:'Sadachbia',label:'Sadachbia — animated boy'},
+  {id:'Sulafat',label:'Sulafat — warm boy'}
+];
+function openVoicePicker(){
+  let html='<div style="max-height:60vh;overflow-y:auto;text-align:left">';
+  VOICE_CHOICES.forEach(v=>{
+    const sel=(G.voiceName||'')===v.id;
+    html+='<div style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;margin:4px 0;'+
+      (sel?'background:rgba(120,200,120,.18);border:1.5px solid var(--green)':'background:rgba(0,0,0,.04)')+'">'+
+      '<div style="flex:1;font-weight:600;font-size:14px">'+v.label+(sel?' ✓':'')+'</div>'+
+      '<button class="vpPrev" data-v="'+v.id+'" style="padding:6px 10px;border:none;border-radius:10px;background:#e8f0e0;font-weight:700">▶︎</button>'+
+      '<button class="vpPick" data-v="'+v.id+'" style="padding:6px 12px;border:none;border-radius:10px;background:var(--green);color:#fff;font-weight:700">Pick</button>'+
+      '</div>';
+  });
+  html+='</div>';
+  showModalHTML('🗣️','Choose '+G.name+'\u2019s Voice',html,'Done',null);
+  setTimeout(()=>{
+    document.querySelectorAll('.vpPrev').forEach(b=>b.addEventListener('click',()=>{SND.play('tap');previewVoice(b.dataset.v);}));
+    document.querySelectorAll('.vpPick').forEach(b=>b.addEventListener('click',()=>{
+      G.voiceName=b.dataset.v;save();SND.play('pop');
+      toast('🗣️ Voice set!');closeModal();renderMore();
+    }));
+  },60);
+}
+function previewVoice(vid){
+  /* speak a short sample in the chosen voice so the user can hear it */
+  if(!AI_ENDPOINT)return;
+  const sample=(G&&G.name)?('Hi! I am '+G.name+'.'):'Hi there, this is my voice!';
+  const hdrs=aiHeaders();
+  /* preview uses the free-voice allowance so non-paid users can sample too, but does not consume their reply */
+  fetch(AI_ENDPOINT+'/tts',{method:'POST',headers:hdrs,
+    body:JSON.stringify({text:sample,gender:G.gender||'f',pers:G.pers,voice:vid||'',json:true})})
+    .then(r=>r.json()).then(jj=>{
+      if(jj&&jj.ok&&jj.audio){
+        try{if(window.SND&&SND.ensure)SND.ensure();}catch(e){}
+        const actx=window.SND&&SND.ctx;
+        if(actx){ if(actx.state!=='running')actx.resume();
+          const bin=atob(jj.audio),u=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+          actx.decodeAudioData(u.buffer.slice(0)).then(bufr=>{
+            const sn=actx.createBufferSource();sn.buffer=bufr;sn.connect(SND.master||actx.destination);sn.start(0);
+          }).catch(()=>{});
+        }
+      } else if(jj&&jj.locked){ toast('🎧 Preview needs the Voice Pass (or your free daily voice)'); }
+    }).catch(()=>{});
 }
 function toggleVoiceLang(){
   if(!G)return;
@@ -1881,7 +1937,7 @@ function freshState(seed,name,pers){
     streak:0, lastLogin:'', lastDaily:'',
     stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0,dCleans:0},
     mem:{playerName:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
-    sound:true, music:true, greetedDay:'', voiceInLang:'en-IN'};
+    sound:true, music:true, greetedDay:'', voiceInLang:'en-IN', voiceName:''};
 }
 /* Local notifications: works once @capacitor/local-notifications is installed.
    Safely no-ops in the browser. */
@@ -4888,10 +4944,12 @@ async function sendChat(){
     if(!chatActive())setTimeout(()=>openSheet('aipassSheet'),700);
     save();return;}
   if(!reply){reply=localReply(msg);aiWarnOnce();}
-  await new Promise(r=>setTimeout(r,rand(500,1100)));
+  const willSpeak=(voiceMode||G.voiceOn);
+  /* skip the artificial typing pause when we're about to speak — every ms counts for voice */
+  if(!willSpeak)await new Promise(r=>setTimeout(r,rand(500,1100)));
   $('typing').style.display='none';
   pushMsg(reply,'plant');SND.play('msg');
-  if(voiceMode||G.voiceOn){
+  if(willSpeak){
     plantSpeak(reply);voiceMode=false;
     /* free users: one spoken reply, then voice reverts + gentle upsell */
     if(!voiceActive()&&G.voiceOn){
@@ -5587,6 +5645,14 @@ function showModal(emoji,title,text,btn,cb,btn2,cb2){
   else{$('mBtn2').style.display='none';modalCb2=null;}
   $('modal').classList.add('on');
 }
+function showModalHTML(emoji,title,html,btn,cb){
+  $('mEmoji').textContent=emoji;$('mTitle').textContent=title;
+  $('mText').innerHTML=html;   /* allow rich content for pickers */
+  $('mBtn').textContent=btn||'Done';modalCb=cb||null;
+  $('mInput').style.display='none';$('mBtn2').style.display='none';modalCb2=null;
+  $('modal').classList.add('on');
+}
+function closeModal(){$('modal').classList.remove('on');}
 function showInput(emoji,title,text,placeholder,initial,btn,cb,btn2,cb2){
   $('mEmoji').textContent=emoji;$('mTitle').textContent=title;$('mText').textContent=text;
   const inp=$('mInput');inp.style.display='block';inp.value=initial||'';inp.placeholder=placeholder||'';
@@ -6134,6 +6200,8 @@ function renderMore(){
   });
   mk('🧠','AI Companion Pass',(chatActive()||voiceActive())?'Active — tap to manage':'Unlock unlimited chat & real voice','Open',()=>{closeSheet('moreSheet');openSheet('aipassSheet');});
   mk('🎤','Voice Input Language',(G.voiceInLang==='hi-IN'?'हिन्दी / Hindi — tap to switch to English':'English — tap to switch to Hindi'),'Switch',()=>{toggleVoiceLang();renderMore();});
+  const curVoice=(VOICE_CHOICES.find(v=>v.id===(G.voiceName||''))||VOICE_CHOICES[0]).label;
+  mk('🗣️',G.name+'\u2019s Voice',curVoice,'Choose',()=>{openVoicePicker();});
   mk('❓','How to Play','The full guide: care, weather, evolving, games & more','Open',()=>{closeSheet('moreSheet');openSheet('helpSheet');});
   mk('🏆','Awards','Achievements & milestone rewards','Open',()=>{closeSheet('moreSheet');openSheet('awardSheet');});
   mk('📖','Growth Journey','Timeline, diary & your Garden','Open',()=>{closeSheet('moreSheet');openSheet('journeySheet');});
@@ -6221,9 +6289,13 @@ let voiceMode=false,recog=null,vState='idle',voiceBtnPos=null,talking=false;
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 let curAudio=null;
 async function cloudSpeak(txt,freeFlag){
-  /* speak a lean version: no emojis, trimmed length -> much faster synthesis */
-  const spoken=txt.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2190-\u21FF\u2B00-\u2BFF]/gu,'')
-    .replace(/\s{2,}/g,' ').trim().slice(0,180);
+  /* speak a lean version: no emojis, first ~2 sentences only -> much faster synthesis.
+     The full reply still shows as text; only the spoken audio is trimmed for speed. */
+  let spoken=txt.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2190-\u21FF\u2B00-\u2BFF]/gu,'')
+    .replace(/\s{2,}/g,' ').trim();
+  const sentences=spoken.match(/[^.!?।]+[.!?।]+/g);
+  if(sentences&&sentences.length>2)spoken=sentences.slice(0,2).join(' ').trim();
+  spoken=spoken.slice(0,160);
   vState='think';   /* show 'about to speak' during synthesis so the wait feels intentional */
   /* request base64 JSON — survives native HTTP (CapacitorHttp) which mangles binary blobs */
   const hdrs=aiHeaders();
@@ -6232,7 +6304,7 @@ async function cloudSpeak(txt,freeFlag){
   try{
     res=await fetch(AI_ENDPOINT+'/tts',{method:'POST',
       headers:hdrs,
-      body:JSON.stringify({text:spoken,gender:G.gender||'f',pers:G.pers,json:true})});
+      body:JSON.stringify({text:spoken,gender:G.gender||'f',pers:G.pers,voice:G.voiceName||'',json:true})});
   }catch(e){ if(window._voiceDbg)toast('🔎 voice fetch failed: '+(e&&e.message||e)); throw 0; }
   if(!res.ok){ if(window._voiceDbg)toast('🔎 voice HTTP '+res.status); throw 0; }
   let jj;
@@ -6257,7 +6329,7 @@ async function cloudSpeak(txt,freeFlag){
     if(jj&&jj.locked&&!voiceActive())setTimeout(()=>openSheet('aipassSheet'),500);
     throw 0;
   }
-  if(window._voiceDbg)toast('🔎 got audio '+Math.round(jj.audio.length/1024)+'kb — playing…');
+  if(window._voiceDbg)toast('🔎 voice='+(jj.voice||'?')+' g='+(jj.gotGender||'?')+' p='+(jj.gotPers||'?')+' — playing…');
   /* Play through the Web Audio context (already unlocked by the user's taps).
      This avoids the HTML <audio> element autoplay policy that blocks WebView playback. */
   try{ if(window.SND&&SND.ensure)SND.ensure(); }catch(e){}
