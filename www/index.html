@@ -365,7 +365,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v10.0</div>
+  <div class="credit" id="verTag">Galaxy Master · v10.1</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -650,43 +650,20 @@ const SAVE_KEY='aiplant_save_v1';
 const AI_ENDPOINT='https://plantchat.harsh-mathur787.workers.dev';
 const CLOUD_VOICE=true;
 window._voiceDbg=true;  /* TEST: show why voice fails; remove before release */
-/* Speech-to-text language. DEFAULT = English so spoken English transcribes as English
-   (forcing hi-IN made English speech come out as Devanagari, e.g. "व्हाट इस योर नेम").
-   Users can switch to Hindi via the 🎤 language toggle if they want to speak Hindi. */
+/* Speech-to-text language: fully AUTOMATIC, no user setting.
+   Indic-locale devices force an Indic recognizer, which mangles spoken English into
+   Devanagari. English (India) recognizes English properly AND writes spoken Hindi as
+   romanized Hinglish ("tumhara naam kya hai") — which the AI reads as Hindi and answers
+   in Hindi. So: Indic locales -> en-IN; everyone else -> their own device language. */
 function sttLang(){
-  const pick=(typeof G!=='undefined'&&G&&G.voiceInLang)||'en-IN';
-  return pick;
-}
-const STT_LANGS=[
-  {id:'en-IN',label:'English (India)'},   {id:'en-US',label:'English (US)'},
-  {id:'en-GB',label:'English (UK)'},      {id:'hi-IN',label:'हिन्दी · Hindi'},
-  {id:'bn-IN',label:'বাংলা · Bengali'},    {id:'ta-IN',label:'தமிழ் · Tamil'},
-  {id:'te-IN',label:'తెలుగు · Telugu'},    {id:'mr-IN',label:'मराठी · Marathi'},
-  {id:'gu-IN',label:'ગુજરાતી · Gujarati'}, {id:'kn-IN',label:'ಕನ್ನಡ · Kannada'},
-  {id:'ml-IN',label:'മലയാളം · Malayalam'}, {id:'pa-IN',label:'ਪੰਜਾਬੀ · Punjabi'},
-  {id:'ur-IN',label:'اردو · Urdu'},        {id:'es-ES',label:'Español · Spanish'},
-  {id:'fr-FR',label:'Français · French'},  {id:'de-DE',label:'Deutsch · German'},
-  {id:'pt-BR',label:'Português · Portuguese'}, {id:'it-IT',label:'Italiano · Italian'},
-  {id:'ru-RU',label:'Русский · Russian'},  {id:'ar-SA',label:'العربية · Arabic'},
-  {id:'ja-JP',label:'日本語 · Japanese'},   {id:'ko-KR',label:'한국어 · Korean'},
-  {id:'zh-CN',label:'中文 · Chinese'},      {id:'id-ID',label:'Bahasa Indonesia'}
-];
-function langLabel(id){const f=STT_LANGS.find(l=>l.id===id);return f?f.label:id;}
-function openLangPicker(){
-  let html='<div style="max-height:56vh;overflow-y:auto;text-align:left">';
-  STT_LANGS.forEach(l=>{
-    const sel=(G.voiceInLang||'en-IN')===l.id;
-    html+='<button class="lgPick" data-l="'+l.id+'" style="display:block;width:100%;text-align:left;'+
-      'padding:11px 12px;margin:4px 0;border:none;border-radius:12px;font-weight:600;font-size:14px;'+
-      (sel?'background:rgba(120,200,120,.20);outline:1.5px solid var(--green)':'background:rgba(0,0,0,.04)')+
-      '">'+l.label+(sel?'  ✓':'')+'</button>';
-  });
-  html+='</div>';
-  showModalHTML('🎤','Voice Input Language',html,'Done',null);
-  setTimeout(()=>{document.querySelectorAll('.lgPick').forEach(b=>b.addEventListener('click',()=>{
-    G.voiceInLang=b.dataset.l;save();SND.play('pop');
-    toast('🎤 '+langLabel(G.voiceInLang));closeModal();renderMore();
-  }));},60);
+  try{
+    const langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en-US'];
+    const indic=/^(hi|bn|ta|te|mr|gu|kn|ml|pa|or|as|ur|ne|si)/i;
+    const inIndia=/Calcutta|Kolkata/i.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');
+    if(langs.some(l=>indic.test(l))||inIndia)return 'en-IN';
+    const d=langs[0];
+    return (d&&d.length>=2)?d:'en-US';
+  }catch(e){ return 'en-US'; }
 }
 
 /* audio never plays while the app is hidden */
@@ -1906,7 +1883,7 @@ function freshState(seed,name,pers){
     streak:0, lastLogin:'', lastDaily:'',
     stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0,dCleans:0},
     mem:{playerName:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
-    sound:true, music:true, greetedDay:'', voiceInLang:'en-IN'};
+    sound:true, music:true, greetedDay:'',};
 }
 /* Local notifications: works once @capacitor/local-notifications is installed.
    Safely no-ops in the browser. */
@@ -6360,7 +6337,6 @@ function renderMore(){
     },'Cancel');
   });
   mk('🧠','AI Companion Pass',(chatActive()||voiceActive())?'Active — tap to manage':'Unlock unlimited chat & real voice','Open',()=>{closeSheet('moreSheet');openSheet('aipassSheet');});
-  mk('🎤','Voice Input Language',langLabel(G.voiceInLang||'en-IN'),'Change',()=>{openLangPicker();});
 
   mk('❓','How to Play','The full guide: care, weather, evolving, games & more','Open',()=>{closeSheet('moreSheet');openSheet('helpSheet');});
   mk('🏆','Awards','Achievements & milestone rewards','Open',()=>{closeSheet('moreSheet');openSheet('awardSheet');});
