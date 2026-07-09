@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v13.4</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.1</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -441,6 +441,7 @@ input{font-family:inherit}
   <div class="sheetBody" style="height:88%">
     <div class="sheetHead"><div class="msgAva">🌱</div>
       <div class="sheetTitle" id="chatTitle">Chat</div>
+      <span id="chatModeTag" style="font:800 11px -apple-system,sans-serif;opacity:.7;margin-right:auto;padding-left:4px">🤖 Free Chat</span>
       <button class="xBtn" id="clearChat" title="Clear chat history" style="margin-right:8px">🧹</button>
       <button class="xBtn" data-close="chatSheet">✕</button></div>
     <div id="chatLog"></div>
@@ -632,6 +633,10 @@ const dayKey=(d=new Date())=>{
   if(off){d=new Date(d.getTime()+off*86400000);}
   return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 };
+/* dayKey() follows the GAME calendar, which ⏩ advances via dayOff — perfect for
+   quests and weather, fatal for anything you sell. One tap of fast-forward was
+   handing out a fresh "free" premium chat. Entitlements use real wall-clock days. */
+const realDayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 
 /* ---------- storage (safe wrapper; persists in Capacitor WebView) ---------- */
@@ -806,6 +811,7 @@ function migrate(s){
   if(!s.gameLv)s.gameLv={sun:1,rain:1,leaf:1,memory:1};
   if(s.shelterDay===undefined){s.shelterDay='';s.wxOverride=null;s.shield=false;s.album={};}
   if(!s.wxInv){s.wxInv={windy:0,snow:0,heat:0,storm:0};s.shelterHour=null;s.freeShelter='';}
+  if(s.aiChatDay===undefined){s.aiChatDay='';s.aiChatUsed=0;}
   if(s.shelterKind===undefined)s.shelterKind=null;
   if(s.shelterRewarded===undefined)s.shelterRewarded='';
   for(const k of ['windy','snow','heat','storm'])if(s.wxInv[k]===undefined)s.wxInv[k]=0;
@@ -1941,6 +1947,7 @@ function freshState(seed,name,pers){
     lightStowed:0, radioStowed:0, radioOnSince:0, radioCoolUntil:0,
     chatPass:0, voicePass:0, passUntil:0, voiceUntil:0, freeVoiceDay:'', chatIntroSeen:0,
     musicOn:false, fertUntil:0, fertChargeDays:0, ageBonus:0, prevStage:'', evolvedAt:0,
+    aiChatDay:'', aiChatUsed:0,
     dna:{tint:['#ffd97a','#8fd4f5','#f2a7c3','#c8a8f5','#a8f5c8'][Math.floor(Math.random()*5)],
       tintAmt:Math.random()*.22, eye:.88+Math.random()*.26,
       frk:Array.from({length:Math.floor(Math.random()*5)},()=>[Math.random()*1.4-.7,Math.random()*.5+.2]),
@@ -3434,9 +3441,15 @@ function plantPos(){return {x:W*.5,y:tableTop()};}
 function drawPlant(t){
   const seed=SEEDS[G.seed],st=STAGES[G.stageIdx],pot=POTS[G.pot];
   const p=plantPos(),mood=computeMood();
-  const sleeping=(dayPhase()==='night'&&G.needs.energy<95&&sceneAnim.type==='idle')||mood==='sleepy';
-  if(sleeping&&sceneAnim.type==='idle')sceneAnim={type:'sleep',t0:t};
-  if(!sleeping&&sceneAnim.type==='sleep')sceneAnim={type:'idle',t0:t};
+  /* This asked "should I sleep?" with a test that included "am I awake?", so the moment
+     it fell asleep the answer became no and it woke again — 30 flips a second, eyes
+     snapping open and shut. It only ever held together because `mood` recomputed
+     instantly and said 'sleepy'; the 600ms mood cache exposed it.
+     The intent, stated plainly, with hysteresis so it can't chatter at the boundary. */
+  const wantSleep=(dayPhase()==='night'&&G.needs.energy<95)||mood==='sleepy';
+  const wantWake =(dayPhase()!=='night'&&G.needs.energy>=98)||(!wantSleep&&mood!=='sleepy');
+  if(wantSleep&&sceneAnim.type==='idle')sceneAnim={type:'sleep',t0:t};
+  else if(wantWake&&sceneAnim.type==='sleep')sceneAnim={type:'idle',t0:t};
 
   const at=(t-sceneAnim.t0);
   let bob=Math.sin(t*.0016)*3, squish=1+Math.sin(t*.0016)*.016, tilt=Math.sin(t*.0011)*.028, jump=0;
@@ -5670,8 +5683,8 @@ function deviceId(){
 }
 const chatActive=()=>Date.now()<(G.passUntil||0);
 const voiceActive=()=>Date.now()<(G.voiceUntil||0);
-function freeVoiceLeft(){ return G.freeVoiceDay!==dayKey(); }   /* 1 free device-voice use/day */
-function useFreeVoice(){ G.freeVoiceDay=dayKey(); window._freeVoiceThisReply=true; save(); }
+function freeVoiceLeft(){ return G.freeVoiceDay!==realDayKey(); }   /* 1 free device-voice use/day */
+function useFreeVoice(){ G.freeVoiceDay=realDayKey(); window._freeVoiceThisReply=true; save(); }
 /* The plant used to explain a deeper voice with "because I'm ill". It had no idea
    it had evolved. It now knows exactly why it feels and sounds the way it does. */
 /* The renderer decides the plant's appearance from `wilt`. The plant itself had no
@@ -5762,13 +5775,24 @@ function aiHeaders(){
   if(voiceActive())h['x-voice-pass']='1';
   return h;
 }
+/* NEVER pass an AbortSignal to fetch here.
+
+   Any environment that PATCHES fetch — CapacitorHttp on the phone, and the sandboxed
+   web preview which proxies requests via postMessage — structured-clones the options
+   object. An AbortSignal cannot be cloned, so the call dies with DataCloneError before
+   a single byte leaves the device. I first fixed this for native only; the preview
+   proved that wrong. Detecting *which* patched fetch you're behind is a losing game,
+   so we simply never send a signal and race a timer instead. The request may linger
+   in the background on timeout — a small price for a call that always works. */
+function withTimeout(p,ms){
+  return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{name:'TimeoutError'})),ms))]);
+}
 async function aiFetch(msg){
-  if(!AI_ENDPOINT){aiErr='no endpoint set';return null;}
+  if(!AI_ENDPOINT){aiErr='no endpoint';return null;}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){aiErr='offline';return null;}
   try{
     const {log:_hl,...memLite}=G.mem;
-    const ctrl=new AbortController();const tmo=setTimeout(()=>ctrl.abort(),9000);
-    const res=await fetch(AI_ENDPOINT,{method:'POST',headers:aiHeaders(),
-      signal:ctrl.signal,
+    const doFetch=fetch(AI_ENDPOINT,{method:'POST',headers:aiHeaders(),
       body:JSON.stringify({plant:{name:G.name,gender:G.gender||'f',pers:G.pers,
         stage:STAGES[G.stageIdx].nm,level:G.level,days:Math.floor(ageDays()),
         mood:computeMood(),needs:{water:Math.round(G.needs.water),sun:Math.round(G.needs.sun),
@@ -5780,25 +5804,121 @@ async function aiFetch(msg){
         wearing:Object.values(G.acc||{}).filter(Boolean).map(k=>ACCS[k].nm),
         self:selfReport()},
         memory:memLite,history:G.mem.log.slice(-10),message:msg})});
-    clearTimeout(tmo);
-    if(!res.ok){aiErr='HTTP '+res.status;console.warn('AI:',aiErr);return null;}
+    const res=await withTimeout(doFetch,9000);
+    if(!res.ok){aiErr='server '+res.status;return null;}
     const j=await res.json();
     if(j.capped){aiErr='';window._lastCap=j.msg||'Resting for now.';return '__CAP__';}
     const r2=(j.reply||'').slice(0,400)||null;
-    if(!r2){aiErr='empty reply — GEMINI_KEY/billing issue, open /test';return null;}
+    if(!r2){aiErr='empty reply';return null;}
     aiErr='';extractMemory(msg);
     return r2;
   }catch(e){
-    aiErr=(e&&e.name==='AbortError')?'timeout (12s)':
-      ('fetch failed: '+(e&&e.name||'?')+' — '+(e&&e.message||String(e)).slice(0,120));
-    console.warn('AI:',aiErr,e);
+    const nm=(e&&e.name)||'';
+    aiErr=(nm==='AbortError'||nm==='TimeoutError')?'timeout':'network';
+    if(window._voiceDbg)console.warn('AI:',aiErr,e);
   }
   return null;
 }
+/* This used to print the worker URL, the HTTP status and a debugging instruction
+   into the plant's own speech bubble. The player is not a developer. Diagnostics
+   go to the console (and to a toast only when _voiceDbg is on). */
 function aiWarnOnce(){
-  if(!AI_ENDPOINT||!aiErr||aiWarned)return;
+  if(!aiErr||aiWarned)return;
   aiWarned=true;
-  pushMsg('⚠️ AI brain unreachable ('+aiErr+'). Using built-in replies for now. Fix: open '+AI_ENDPOINT+'/test in a browser — it names the exact problem.','plant');
+  if(window._voiceDbg){console.warn('AI unreachable:',aiErr,AI_ENDPOINT);toast('🔎 AI: '+aiErr);}
+  pushMsg('Network issue with the server — but don\u2019t worry, we can still chat here. '+
+          'I\u2019ll just use my heart in place of my brain. 💚','plant');
+}
+/* ---------- two kinds of conversation ----------
+   Free Chat runs entirely on-device (localReply): it costs nothing to serve, so it
+   is always available. We never call it "unlimited" — it is simply there.
+   Premium AI Chat calls the real model. One free every day; after that it locks
+   behind the Chat Pass. */
+const AI_FREE_PER_DAY=1;
+let chatMode='robot';                     /* chosen fresh each time chat is opened */
+function aiChatsLeft(){
+  if(G.aiChatDay!==realDayKey()){G.aiChatDay=realDayKey();G.aiChatUsed=0;}
+  return Math.max(0,AI_FREE_PER_DAY-(G.aiChatUsed||0));
+}
+/* The only place that decides whether the real model may be called. Voice used to
+   call it directly, which would have handed out unlimited premium chats through
+   the microphone. */
+function aiAllowed(){ return chatActive()||aiChatsLeft()>0; }
+async function replyFor(msg){
+  if(aiAllowed()){
+    const r=await aiFetch(msg);
+    if(r==='__CAP__')return r;
+    /* Spend the daily free chat only when the model actually replied. Charging for a
+       failed call meant one attempt in airplane mode cost the player their whole day. */
+    if(r){ if(!chatActive())useAiChat(); return r; }
+    aiWarnOnce();                 /* model away — fall back quietly, nothing spent */
+  }
+  return localReply(msg);
+}
+function useAiChat(){
+  if(G.aiChatDay!==realDayKey()){G.aiChatDay=realDayKey();G.aiChatUsed=0;}
+  G.aiChatUsed=(G.aiChatUsed||0)+1;save();
+  if(typeof refreshChatTag==='function')refreshChatTag();
+  const left=Math.max(0,AI_FREE_PER_DAY-(G.aiChatUsed||0));
+  toast(left>0?('✨ Premium chat used · '+left+' left today')
+              :'✨ That was today\u2019s free premium chat');
+}
+function openChatPicker(){
+  if(G.dead){showDeath();return;}
+  const pass=chatActive();
+  const left=aiChatsLeft();
+  /* A Chat Pass makes premium unlimited — which looks exactly like "the free chat
+     never runs out" if you forgot you owned one. Say so plainly. */
+  const passDays = pass ? Math.max(1,Math.ceil(((G.passUntil||0)-Date.now())/86400000)) : 0;
+  const locked = !pass && left<=0;
+  const aiLabel = pass ? '✨ Premium AI Chat'
+                : left>0 ? '✨ Premium AI Chat · 1 free today'
+                : '🔒 Premium AI Chat — locked';
+  showModal('💬','How shall we talk?',
+    'Free Chat — '+G.name+' answers from the heart, simply and warmly. Always here for you.\n\n'+
+    'Premium AI Chat — '+G.name+' truly thinks: remembers you, speaks any language, and understands how it feels.'+
+    (pass?'\n\n✅ Chat Pass active — '+passDays+' day'+(passDays===1?'':'s')+' left. Premium chats are unlimited while it lasts.'
+        :left>0?'\n\n🎁 One free premium chat today.'
+        :'\n\n🔒 Today\u2019s free premium chat is used. Unlock the Chat Pass to keep thinking together.'),
+    aiLabel,()=>{
+      /* locked means locked: this door opens onto the shop, not the chat */
+      if(locked){SND.play('sad');openSheet('aipassSheet');return;}
+      setChatMode('ai');openSheet('chatSheet');
+    },
+    '🤖 Free Chat',()=>{setChatMode('robot');openSheet('chatSheet');});
+}
+/* No gate on the send button any more. If the free premium chat is spent, the whole
+   premium room closes and the picker offers it locked — so you can never be sitting
+   in a chat you aren't entitled to use. The entitlement is checked at the DOOR. */
+function setChatMode(m){
+  chatMode=m;
+  const inp=$('chatInput');
+  if(inp)inp.placeholder=(m==='ai')?'Ask '+G.name+' anything…':'Say something to '+G.name+'…';
+  refreshChatTag();
+}
+/* TEST ONLY — remove before release, with the other hooks.
+   Triple-tap the chat mode badge: shows the real entitlement state, then clears it.
+   A lingering Chat Pass from testing grantPass() makes premium look unlimited. */
+let _tagTaps=0,_tagTapAt=0;
+function chatTagDebug(){
+  const now=performance.now();
+  _tagTaps=(now-_tagTapAt<600)?_tagTaps+1:1;_tagTapAt=now;
+  if(_tagTaps===2){toast('🧪 tap once more to reset passes');return;}
+  if(_tagTaps<3)return;
+  _tagTaps=0;
+  const was=chatActive()?('pass until '+new Date(G.passUntil).toLocaleDateString()):'no pass';
+  G.passUntil=0;G.voiceUntil=0;G.chatPass=0;G.voicePass=0;
+  G.aiChatDay='';G.aiChatUsed=0;G.freeVoiceDay='';
+  save();refreshChatTag();
+  showModal('🧪','Entitlements reset',
+    'Before: '+was+', premium chats used today: '+(0)+'.\n\nCleared: Chat Pass, Voice Pass, daily free chat, daily free voice.\n\nYou now have exactly 1 free premium chat.','OK');
+}
+function refreshChatTag(){
+  const tag=$('chatModeTag');
+  if(!tag)return;
+  if(chatMode!=='ai'){tag.textContent='🤖 Free Chat';return;}
+  tag.textContent=chatActive()?'✨ Premium AI · Pass active'
+    :('✨ Premium AI · '+aiChatsLeft()+' free left today');
 }
 let chatBusy=false;
 async function sendChat(){
@@ -5811,17 +5931,60 @@ async function sendChat(){
   addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
   chatBusy=true;$('typing').style.display='block';
-  let reply=await aiFetch(msg);
-  if(reply==='__CAP__'){$('typing').style.display='none';chatBusy=false;
-    pushMsg(window._lastCap,'plant');
-    if(!chatActive())setTimeout(()=>openSheet('aipassSheet'),700);
-    save();return;}
-  if(!reply){reply=localReply(msg);aiWarnOnce();}
+
+  let reply=null;
+  const pass=chatActive();
+  if(chatMode==='ai'&&(pass||aiChatsLeft()>0)){
+    reply=await aiFetch(msg);
+    if(reply==='__CAP__'){$('typing').style.display='none';chatBusy=false;
+      pushMsg(window._lastCap,'plant');
+      if(!pass)setTimeout(()=>openSheet('aipassSheet'),700);
+      save();return;}
+    if(reply){
+      if(!pass){useAiChat();                    /* only a real answer costs the free chat */
+        if(aiChatsLeft()<=0)window._aiJustRanOut=true;}
+    } else {
+      /* The model never answered, so the free chat is NOT spent — that would be theft.
+         But premium plainly isn't working, so we drop to Free Chat for this session and
+         say so. The room changes honestly instead of pretending to be premium. */
+      reply=localReply(msg);aiWarnOnce();
+      setChatMode('robot');
+      toast('🤖 Switched to Free Chat · your premium chat is safe');
+    }
+  } else {
+    /* Free Chat: never touches the network, so it can never fail or cost anything.
+       (the picker will not let you in here without an entitlement) */
+    reply=localReply(msg);
+  }
   const willSpeak=(voiceMode||G.voiceOn);
   /* skip the artificial typing pause when we're about to speak — every ms counts for voice */
   if(!willSpeak)await new Promise(r=>setTimeout(r,rand(500,1100)));
   $('typing').style.display='none';
   pushMsg(reply,'plant');SND.play('msg');
+  if(window._aiJustRanOut){
+    window._aiJustRanOut=false;
+    /* The premium room closes itself. A five-second goodbye, then the shop. */
+    setTimeout(()=>{
+      pushMsg('That was our one deep thought for today. 💚','plant');
+      let n=5;
+      const tag=$('chatModeTag');
+      const finish=(showShop)=>{
+        clearInterval(iv);
+        setChatMode('robot');
+        if(showShop){closeSheet('chatSheet');setTimeout(()=>openSheet('aipassSheet'),350);}
+      };
+      const tick=()=>{
+        /* if the player walked out on their own, stop — don't yank a sheet open */
+        if(!$('chatSheet').classList.contains('on')){finish(false);return;}
+        if(n<=0){finish(true);return;}
+        if(tag)tag.textContent='✨ Premium ends in '+n+'…';
+        n--;
+      };
+      tick();
+      const iv=setInterval(tick,1000);
+    },1200);
+  }
+
   if(willSpeak){
     plantSpeak(reply);voiceMode=false;
     /* free users: one spoken reply, then voice reverts + gentle upsell */
@@ -7418,7 +7581,7 @@ document.querySelectorAll('.navBtn').forEach(b=>b.addEventListener('click',()=>{
 document.querySelectorAll('.dockBtn').forEach(b=>b.addEventListener('click',()=>{
   SND.ensure();
   const act=b.dataset.act;
-  if(act==='chat')openSheet('chatSheet');else doAction(act);
+  if(act==='chat')openChatPicker();else doAction(act);
 }));
 document.querySelectorAll('.gameCard').forEach(b=>b.addEventListener('click',()=>{
   const g=b.dataset.game;
@@ -7786,10 +7949,9 @@ async function handleVoiceText(msg){
   G.stats.chats++;G.stats.dChats++;
   addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
-  let reply=await aiFetch(msg);
+  let reply=await replyFor(msg);
   if(reply==='__CAP__'){pushMsg(window._lastCap,'plant');
     if(!chatActive())setTimeout(()=>openSheet('aipassSheet'),700);return;}
-  if(!reply){reply=localReply(msg);aiWarnOnce();}
   pushMsg(reply,'plant');
   queueBubble(reply.length>46?reply.slice(0,44)+'\u2026':reply);
   plantSpeak(reply);
@@ -7831,9 +7993,8 @@ async function homeVoiceReply(msg){
   G.stats.chats++;G.stats.dChats++;addBond(4);fulfillReq('chat');easeGrudge(4);
   G.needs.love=clamp(G.needs.love+3,0,100);
   queueBubble('…');   /* thinking bubble */
-  let reply=await aiFetch(msg);
+  let reply=await replyFor(msg);
   if(reply==='__CAP__'){reply=window._lastCap;}
-  if(!reply){reply=localReply(msg);aiWarnOnce();}
   pushMsg(reply,'plant');
   /* the key fix: show the whole reply as a home-screen speech bubble */
   showBigBubble(reply);
@@ -7855,7 +8016,7 @@ $('micBtn').addEventListener('click',async()=>{
   if(recog||vState==='listen'){stopListening();return;}
   $('micBtn').classList.add('rec');
   $('chatInput').placeholder='Listening\u2026';
-  const done=()=>{$('micBtn').classList.remove('rec');$('chatInput').placeholder='Say something\u2026';};
+  const done=()=>{$('micBtn').classList.remove('rec');setChatMode(chatMode);};
   const ok=await startListening(
     t=>{$('chatInput').value=t;voiceMode=true;sendChat();},
     done
@@ -7891,6 +8052,7 @@ $('clearChat')&&$('clearChat').addEventListener('click',()=>{
 });
 /* chat is text-only now: voice replies come from the home mic button */
 $('sendBtn').addEventListener('click',sendChat);
+(()=>{const t=$('chatModeTag');if(t){t.style.cursor='pointer';t.addEventListener('click',chatTagDebug);}})();
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 
 /* ---------- splash particles ---------- */
@@ -8042,10 +8204,10 @@ let aiPinged=false;
 async function aiPing(){
   if(aiPinged||!AI_ENDPOINT)return;aiPinged=true;
   try{
-    const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),6000);
+    /* no signal here either — see aiFetch: a patched fetch cannot clone it */
     /* empty message = full CORS/POST path test, zero Gemini cost */
-    const r=await fetch(AI_ENDPOINT,{method:'POST',signal:ctrl.signal,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({message:''})});
+    const r=await withTimeout(fetch(AI_ENDPOINT,{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({message:''})}),6000);
     if(r.ok){toast('🧠 AI brain online — '+G.name+' can really talk!');return;}
     throw 0;
   }catch(e){
