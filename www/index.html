@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v14.21</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.24</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -381,7 +381,7 @@ input{font-family:inherit}
 
 <!-- NAME -->
 <div class="screen bgGarden" id="nameScr">
-  <div class="stepTag">Step 2 of 3</div>
+  <div class="stepTag">Step 1 of 3</div>
   <div class="obCard">
     <div class="obTitle">Name Your Plant</div>
     <div class="obSub">Give your new friend a name to remember</div>
@@ -391,9 +391,31 @@ input{font-family:inherit}
   </div>
 </div>
 
+<!-- ABOUT YOU (shown after voice choice, before creation) -->
+<div class="screen bgGarden" id="playerScr">
+  <div class="stepTag">Step 3 of 3</div>
+  <div class="obCard">
+    <div class="obTitle">And who are you? 💚</div>
+    <div class="obSub" id="pSub">So your plant can call you by name</div>
+    <input class="nameInput" id="pNameInput" maxlength="14" placeholder="Your name (optional)" autocomplete="off">
+    <div class="chips" id="pgChips">
+      <div class="chip" data-pg="m">🙋‍♂️ Boy</div>
+      <div class="chip" data-pg="f">🙋‍♀️ Girl</div>
+      <div class="chip sel" data-pg="">🤫 Skip</div>
+    </div>
+    <div class="obSub" style="margin-top:12px">Which language should your plant speak?</div>
+    <div class="chips" id="plChips">
+      <div class="chip" data-lang="hi">🇮🇳 हिन्दी</div>
+      <div class="chip" data-lang="en">🇬🇧 English</div>
+      <div class="chip sel" data-lang="">🌐 Auto</div>
+    </div>
+    <button class="cta" id="playerNext" style="margin-top:14px">Meet my plant! 🌱</button>
+  </div>
+</div>
+
 <!-- PERSONALITY -->
 <div class="screen bgGarden" id="persScr">
-  <div class="stepTag">Step 3 of 3</div>
+  <div class="stepTag">Step 2 of 3</div>
   <div class="obCard">
     <div class="obTitle">Choose a Personality</div>
     <div class="obSub">This shapes how your plant talks, acts and grows!</div>
@@ -1510,6 +1532,8 @@ function tickRequests(t){
     const k=choice(Object.keys(REQ_META));
     G.req={k,until:now+12*60000};
     SND.play('msg');queueBubble(REQ_META[k].txt);save();
+    if(k==='water')speakLine('thirsty');
+    else if(k==='food')speakLine('hungry');
   }
 }
 function fulfillReq(k){
@@ -1981,7 +2005,7 @@ function freshState(seed,name,pers){
     ach:{}, quests:null, questDay:'',
     streak:0, lastLogin:'', lastDaily:'',
     stats:{waters:0,chats:0,games:0,buys:0,pets:0,dWaters:0,dChats:0,dGames:0,dFeeds:0,dPets:0},
-    mem:{playerName:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
+    mem:{playerName:'',playerGender:'',lang:'',favColor:'',favFood:'',birthday:'',facts:[],log:[]},
     sound:true, music:true, greetedDay:'',};
 }
 /* Local notifications: works once @capacitor/local-notifications is installed.
@@ -2097,6 +2121,7 @@ function checkStage(force){
     SND.play('evolve');burst('spark',34);burst('star',20);burst('heart',10);
     shake=7;
     showModal('🌟','✨ EVOLUTION! ✨',G.name+' grew into a '+st.nm+'!\nBigger, stronger, and more alive than ever.','Amazing!');
+    setTimeout(()=>speakLine('evolve'),1200);
     queueChat(chooseLine('evolve'));
     checkAch();save();
   } else G.stageIdx=Math.max(G.stageIdx,ni);
@@ -2214,7 +2239,7 @@ function applyDecay(hours){
       if(G.health<=0)plantDie();
     }
   }
-  G._away={hrs:hours,need0:_h0,hp0:_hp0,ev0:_ev0,threat:_threat};
+  G._away={hrs:hours,need0:_h0,hp0:_hp0,ev0:_ev0,threat:_threat,ts:Date.now()};
 }
 function plantDie(){
   if(G.dead)return;
@@ -2568,6 +2593,7 @@ function doAction(act){
   G.needs.love=clamp(G.needs.love+4,0,100);
   addXP(6);if(Math.random()<.35)addCoins(1);
   pulseMood('happy',5000);
+  if(res&&Math.random()<.45)setTimeout(()=>speakLine('thanks_'+(act==='feed'?'feed':act)),350);
   updateHUD();checkAch();checkQuests();checkStage();save();
 }
 let lastBondPet=0;
@@ -2577,6 +2603,7 @@ function petPlant(){
   G.stats.pets++;G.stats.dPets++;
   burst('heart',(G.bondLv>=5?9:5)+(G.pers==='cute'?4:0));SND.play('tap');
   pulseMood('playful',4000);
+  if(Math.random()<.30)setTimeout(()=>speakLine('thanks_pet'),300);
   const gh=new Date().getHours()+new Date().getMinutes()/60,golden=gh>=17&&gh<19.5;
   easeGrudge(3.5);
   if(Date.now()-lastBondPet>30000){lastBondPet=Date.now();addBond((golden?3:2)+(G.pers==='cute'?1:0));
@@ -8244,6 +8271,63 @@ $('coinPill').addEventListener('click',()=>toast('🪙 Earn coins by caring, que
 let voiceMode=false,recog=null,vState='idle',voiceBtnPos=null,talking=false;
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 let curAudio=null;
+/* compact player for proactive lines: Web Audio first, <audio> fallback,
+   with the talking animation + the debug badge. Cloud-or-silent by design. */
+async function playVoiceJson(jj){
+  if(!jj||!jj.ok||!jj.audio)return;
+  if(window._voiceDbg)toast('🔎 '+(jj.engine||'?')
+    +(jj.apiVer?' · '+jj.apiVer:'')+(jj.locale?' · '+jj.locale:'')
+    +(jj.cached?' · cached':'')+(jj.fellBack?' ⚠️ fell back':''));
+  try{
+    SND.ensure();
+    if(SND.ctx&&SND.ctx.decodeAudioData){
+      const bin=atob(jj.audio);const buf=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+      const ab=await SND.ctx.decodeAudioData(buf.buffer.slice(0));
+      const srcNode=SND.ctx.createBufferSource();srcNode.buffer=ab;
+      srcNode.connect(SND.master||SND.ctx.destination);
+      talking=true;vState='speak';
+      srcNode.onended=()=>{talking=false;if(vState==='speak')vState='idle';};
+      srcNode.start(0);return;
+    }
+  }catch(e){}
+  try{
+    const a=new Audio('data:'+(jj.mime||'audio/wav')+';base64,'+jj.audio);
+    if(typeof curAudio!=='undefined'&&curAudio){try{curAudio.pause();}catch(e){}}
+    curAudio=a;a.onplay=()=>{talking=true;vState='speak';};
+    a.onended=()=>{talking=false;if(vState==='speak')vState='idle';};
+    await a.play();
+  }catch(e){}
+}
+
+/* proactive & reactive lines — greetings, thank-yous, murmurs, evolution joy.
+   Session-capped per family so it delights instead of nagging; 8s breathing
+   room so it never talks over itself. */
+let _lineAt=0,_lineN={};
+async function speakLine(kind){
+  try{
+    if(!CLOUD_VOICE||!AI_ENDPOINT||!G||G.dead)return;
+    if(typeof talking!=='undefined'&&talking)return;
+    const now=Date.now();
+    if(now-_lineAt<8000)return;
+    const fam=kind.indexOf('thanks')===0?'thanks'
+      :(kind.indexOf('greet')===0||kind.indexOf('back')===0||kind.indexOf('miss')===0)?'greet'
+      :(kind==='thirsty'||kind==='hungry')?'murmur':'evolve';
+    const caps={thanks:6,greet:2,murmur:2,evolve:3};
+    if((_lineN[fam]||0)>=caps[fam])return;
+    _lineAt=now;_lineN[fam]=(_lineN[fam]||0)+1;
+    const r=await fetch(AI_ENDPOINT+'/voiceline',{method:'POST',
+      headers:{'Content-Type':'application/json','x-device-id':deviceId()},
+      body:JSON.stringify({kind,pers:G.pers,gender:G.gender||'f',stage:G.stageIdx||0,
+        lang:(G.mem&&G.mem.lang)||'',
+        name:(G.mem&&G.mem.playerName)||'',food:(G.mem&&G.mem.favFood)||'',
+        stageName:(STAGES[G.stageIdx]&&STAGES[G.stageIdx].nm)||''})});
+    const jj=await r.json();
+    if(jj&&jj.line)queueBubble(jj.line);
+    if(jj&&jj.ok&&jj.audio)await playVoiceJson(jj);
+  }catch(e){}
+}
+
 async function cloudSpeak(txt,freeFlag){
   /* speak a lean version: no emojis, first ~2 sentences only -> much faster synthesis.
      The full reply still shows as text; only the spoken audio is trimmed for speed. */
@@ -8753,7 +8837,7 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 })();
 
 /* ---------- onboarding ---------- */
-let obSeed=null,obPers=null,obGender='f';
+let obSeed=null,obPers=null,obGender='f',obPlayerName='',obPlayerGender='',obPlayerLang='';
 function buildOnboarding(){
   const sg=$('seedGrid');
   for(const gk of ['m','f']){
@@ -8818,7 +8902,10 @@ function openVoicePick(pers){
     playVoicePreview(pers,b.dataset.g).finally(()=>{b.textContent='▶';});
   }));
   $('mText').querySelectorAll('.vpChoose').forEach(b=>b.addEventListener('click',()=>{
-    obGender=b.dataset.g;SND.play('pop');closeModal();createPlantNow();
+    obGender=b.dataset.g;SND.play('pop');closeModal();
+    const pn=$('nameInput').value.trim();
+    $('pSub').textContent='So '+(pn||'your plant')+' can call you by name — and speak to you correctly';
+    show('playerScr');setTimeout(()=>$('pNameInput').focus(),200);
   }));
 }
 async function playVoicePreview(pers,g){
@@ -8848,6 +8935,9 @@ $('nameNext').addEventListener('click',()=>{SND.play('pop');show('persScr');});
 function createPlantNow(){
   G=freshState(obSeed||'leaf',$('nameInput').value.trim().slice(0,14)||'Greeny',obPers||'cute');
   G.gender=obGender;
+  G.mem.playerName=obPlayerName||'';
+  G.mem.playerGender=obPlayerGender||'';
+  G.mem.lang=obPlayerLang||'';
   applyLegacy(G);
   if(G.dna.shiny)setTimeout(()=>{SND.play('win');burst('star',24);addDiamonds(5);
     showModal('✨','SHINY PLANT!','Incredible luck — '+G.name+' is a rare shiny (1 in 50)! Look for the golden glow.','Wow!');},1600);
@@ -8856,6 +8946,20 @@ function createPlantNow(){
   setTimeout(()=>startFtue(),500);
 }
 $('persNext').addEventListener('click',createPlantNow);   /* hidden fallback */
+document.querySelectorAll('#pgChips .chip').forEach(c=>c.addEventListener('click',()=>{
+  SND.play('tap');
+  document.querySelectorAll('#pgChips .chip').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel');obPlayerGender=c.dataset.pg||'';
+}));
+document.querySelectorAll('#plChips .chip').forEach(c=>c.addEventListener('click',()=>{
+  SND.play('tap');
+  document.querySelectorAll('#plChips .chip').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel');obPlayerLang=c.dataset.lang||'';
+}));
+$('playerNext').addEventListener('click',()=>{
+  obPlayerName=$('pNameInput').value.trim().replace(/[<>\\]/g,'').slice(0,14);
+  SND.play('pop');createPlantNow();
+});
 
 /* TEST ONLY — evolution gallery (dev panel) — delete before release */
 function openGallery(){
@@ -8930,16 +9034,27 @@ function enterHome(){
   /* threat notice lives on the clock card; alarm banner appears 1h before the window */
   dailyLogin();updateHUD();
   const dk=dayKey();
-  if(G.greetedDay!==dk&&G.stageIdx>=2){
-    G.greetedDay=dk;
-    const wx=todayWeather(),ph=dayPhase();
-    const greet=wx==='rain'?'Rainy day! The sky is watering me today~':
-      wx==='festival'?'Festival day! Everything sparkles \u2014 even coins!':
-      wx==='snow'?'Snow outside! Let\u2019s stay cozy together.':
-      ph==='morning'?'Good morning! What a sunny start!':
-      ph==='night'?'You\'re here! The stars are out tonight.':'Hi! I missed you!';
-    setTimeout(()=>queueBubble(greet),1200);
-    save();
+  /* the plant notices you arriving — with its VOICE. Absence changes the
+     greeting; long absences ache a little; sometimes it remembers what you
+     told it. Once per session, once per day unless you were truly away. */
+  if(!window._greetedSession&&G.stageIdx>=1){
+    window._greetedSession=1;
+    const aw=(G._away&&Date.now()-(G._away.ts||0)<90000)?(G._away.hrs||0):0;
+    let kind=null;
+    if(aw>=44)kind='back_2d';
+    else if(aw>=20)kind='back_1d';
+    else if(aw>=6)kind='back_6h';
+    else if(G.greetedDay!==dk){
+      const ph=dayPhase();
+      kind=ph==='morning'?'greet_morning':ph==='afternoon'?'greet_afternoon':
+           ph==='sunset'?'greet_evening':'greet_night';
+    }
+    if(kind){
+      G.greetedDay=dk;save();
+      if(aw>=6&&G.mem&&((G.mem.facts&&G.mem.facts.length)||G.mem.favFood)&&Math.random()<.3)
+        kind=(G.mem.favFood&&Math.random()<.5)?'miss_food':'miss_fact';
+      setTimeout(()=>speakLine(kind),1400);
+    }
   }
   checkStage();
 }
