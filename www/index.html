@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v14.20</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.21</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -8227,6 +8227,14 @@ function buyDiamonds(p){
   toast('💎 +'+p.n+' added! (test build — Play Billing at launch)');
   closeModal();save();updateHUD();
 }
+/* hidden diagnostics: tap the version tag 5x fast — every spoken line then
+   shows its engine badge (gemini/cloudtts, API version, locale, fallback reason) */
+(function(){let n=0,t0=0;const v=$('verTag');if(!v)return;
+  v.addEventListener('click',()=>{const now=Date.now();
+    if(now-t0>2600)n=0; t0=now;
+    if(++n>=5){n=0;window._voiceDbg=!window._voiceDbg;
+      toast('🔎 voice debug '+(window._voiceDbg?'ON — speak a line to see its engine':'OFF'));}});
+})();
 $('diaPlusBtn').addEventListener('click',()=>{SND.ensure();openDiaShop();});
 $('gamesHomeBtn').addEventListener('click',()=>{gStreak=0;SND.play('tap');closeSheet('gamesSheet');});
 $('diaPill').addEventListener('click',()=>{SND.ensure();openDiaShop();});
@@ -8324,6 +8332,10 @@ async function cloudSpeak(txt,freeFlag){
     }catch(e){ if(window._voiceDbg)toast('🔎 decodeAudioData failed: '+(e&&e.message||e)); }
   }
   /* fallback: HTML <audio> element (works on desktop browsers) */
+  if(window._voiceDbg)toast('🔎 '+(jj.engine||'?')
+    +(jj.apiVer?' · '+jj.apiVer:'')+(jj.locale?' · '+jj.locale:'')
+    +(jj.cached?' · cached':'')+(jj.fellBack?' ⚠️ fell back':'')
+    +(jj.gaErr?' — '+String(jj.gaErr).slice(0,70):''));
   const src='data:'+(jj.mime||'audio/wav')+';base64,'+jj.audio;
   const a=new Audio(src);curAudio=a;
   a.onplay=()=>{talking=true;vState='speak';};
