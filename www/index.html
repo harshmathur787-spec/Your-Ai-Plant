@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v14.16</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.18</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -4660,11 +4660,12 @@ function drawClock(t){
   const night2=gameHour()>=19.5||gameHour()<5;
   const icL=win?WXICON[win.w]:(todayWeather()==='clear'&&night2?'🌙':WXICON[todayWeather()]);
   /* measure plain text only — emoji metrics are unreliable on mobile canvas */
-  ctx.font='800 14.5px -apple-system,sans-serif';
-  const w1=ctx.measureText(timeTxt).width;
-  ctx.font='700 11px -apple-system,sans-serif';
-  const w2=ctx.measureText(subTxt).width;
-  const cw2=Math.max(w1+22,w2+(win?66:40)),ch2=47;
+  let f1=14.5,f2=11;
+  ctx.font='800 '+f1+'px -apple-system,sans-serif';
+  let w1=ctx.measureText(timeTxt).width;
+  ctx.font='700 '+f2+'px -apple-system,sans-serif';
+  let w2=ctx.measureText(subTxt).width;
+  let cw2=Math.max(w1+22,w2+(win?66:40)),ch2=47;
   const bigTree=G&&G.stageIdx>=6;
   let cx,cy;
   if(bigTree){
@@ -4672,11 +4673,26 @@ function drawClock(t){
     cx=Math.max(W*.175,cw2/2+8);
     cy=H*.505;
   } else {
-    cx=W*.465;
-    cx=Math.min(cx,W*.64-cw2/2-6);   /* stay clear of the window (left edge .66W since v14.5) */
-    cx=Math.max(cx,W*.315+cw2/2+6);  /* stay clear of the shelf pots */
-    cx=Math.max(cx,cw2/2+8);
     cy=50;
+    /* the pill must FIT between the shelf pots and the window glass.
+       If it can't, the pill shrinks — layout never gets to overlap. */
+    const rightLim=(winRect?winRect.x:W*.66)-8;
+    const leftLim=Math.max(W*.315+6,8);
+    const avail=rightLim-leftLim;
+    if(cw2>avail){
+      f1=13;f2=10;                                   /* step 1: smaller type */
+      ctx.font='800 '+f1+'px -apple-system,sans-serif';w1=ctx.measureText(timeTxt).width;
+      ctx.font='700 '+f2+'px -apple-system,sans-serif';w2=ctx.measureText(subTxt).width;
+      cw2=Math.max(w1+20,w2+(win?58:34));ch2=43;
+      while(cw2>avail&&subTxt.length>6){             /* step 2: trim the forecast */
+        subTxt=subTxt.slice(0,-2).replace(/\s+\S*$/,'')+'…';
+        w2=ctx.measureText(subTxt).width;
+        cw2=Math.max(w1+20,w2+(win?58:34));
+      }
+    }
+    cx=Math.max(leftLim+cw2/2,Math.min(W*.465,rightLim-cw2/2));
+    cx=Math.min(cx,rightLim-cw2/2);
+    cx=Math.max(cx,cw2/2+8);
   }
   clockPos={x:cx,y:cy,r:Math.max(cw2,ch2)*.6,
     x0:cx-cw2/2,x1:cx+cw2/2,y1:cy+ch2/2};   /* real bounds: the speech bubble dodges these */
@@ -4689,18 +4705,18 @@ function drawClock(t){
   /* line 1: time, centered (plain ascii = safe) */
   ctx.textBaseline='middle';ctx.textAlign='center';
   ctx.fillStyle='#3a3226';
-  ctx.font='800 14.5px -apple-system,sans-serif';
-  ctx.fillText(timeTxt,cx,by+14);
+  ctx.font='800 '+f1+'px -apple-system,sans-serif';
+  ctx.fillText(timeTxt,cx,by+ch2*.3);
   /* line 2: manual fixed layout — icon left, text after, warning pinned right */
-  const ly=by+33;
+  const ly=by+ch2*.7;
   ctx.textAlign='left';
-  ctx.font='11.5px sans-serif';
+  ctx.font=(f2+.5)+'px sans-serif';
   ctx.fillText(icL,bx+10,ly);
-  ctx.font='700 11px -apple-system,sans-serif';
+  ctx.font='700 '+f2+'px -apple-system,sans-serif';
   ctx.fillStyle=win?'#9a3520':'#5c5340';
-  ctx.fillText(subTxt,bx+27,ly);
-  if(win){ctx.font='11px sans-serif';
-    ctx.fillText('⚠️',bx+27+w2+7,ly);}
+  ctx.fillText(subTxt,bx+25,ly);
+  if(win){ctx.font=f2+'px sans-serif';
+    ctx.fillText('⚠️',bx+25+w2+6,ly);}
   ctx.textAlign='center';
 }
 function showForecast(){
@@ -8533,9 +8549,26 @@ async function startListening(onResult,onEnd){
   recog=new SR();recog.lang=lang;recog.interimResults=false;
   recog.onresult=e=>{const t=(e.results[0][0].transcript||'').trim();if(t)onResult(t);};
   recog.onend=()=>{recog=null;onEnd&&onEnd();};
-  recog.onerror=e=>{toast('🎤 Mic error: '+(e&&e.error||'unknown'));recog=null;onEnd&&onEnd();};
-  try{recog.start();}catch(e){toast('🎤 Could not start mic: '+(e&&e.message||e));recog=null;onEnd&&onEnd();}
+  recog.onerror=e=>{micErrHuman(e&&e.error);recog=null;onEnd&&onEnd();};
+  try{recog.start();}catch(e){micErrHuman('start');recog=null;onEnd&&onEnd();}
   return true;
+}
+/* raw SpeechRecognition error codes are for developers; players get a fix or
+   a gentle nudge — and always the reminder that typing works too */
+function micErrHuman(code){
+  if(code==='not-allowed'||code==='service-not-allowed'||code==='permission-denied'){
+    showModal('🎤','Microphone is blocked',
+      'To talk with '+(G?G.name:'your plant')+' by voice, allow the microphone:\n\n'+
+      '\u2022 In a browser: tap the \ud83d\udd12 lock icon next to the address \u2192 Permissions \u2192 Microphone \u2192 Allow\n'+
+      '\u2022 In the app: Settings \u2192 Apps \u2192 Permissions \u2192 Microphone\n\n'+
+      'Until then you can always type \u2014 '+(G?G.name:'it')+' loves reading too \ud83d\udcac','OK');
+    return;
+  }
+  if(code==='no-speech'){toast('🎤 I didn\u2019t catch that — try again a little closer');return;}
+  if(code==='audio-capture'){toast('🎤 No microphone found on this device');return;}
+  if(code==='network'){toast('🎤 Voice input needs internet — check your connection');return;}
+  if(code==='aborted')return;   /* user cancelled: silence is the right answer */
+  toast('🎤 The mic hiccuped — tap and try again');
 }
 function stopListening(){
   const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
@@ -8713,12 +8746,9 @@ function buildOnboarding(){
     sg.appendChild(d);
   }
   window.renderNameChips=function(){
-    const NAMES={
-      m:['Sprout','Leo','Bud','Max','Basil','Twig','Rocky','Pixel'],
-      f:['Froot','Luna','Lily','Rosie','Daisy','Blossom','Ivy','Pearl']
-    };
+    const NAMES=['Sprout','Luna','Leo','Lily','Max','Rosie','Bud','Daisy'];
     const nc=$('nameChips');nc.innerHTML='';
-    NAMES[obGender||'f'].forEach(n=>{
+    NAMES.forEach(n=>{
       const c=document.createElement('button');c.className='chip';c.textContent=n;
       c.addEventListener('click',()=>{$('nameInput').value=n;$('nameNext').disabled=false;SND.play('tap');});
       nc.appendChild(c);});
@@ -8733,10 +8763,51 @@ function buildOnboarding(){
     d.addEventListener('click',()=>{
       SND.play('tap');
       document.querySelectorAll('.persCard').forEach(x=>x.classList.remove('sel'));
-      d.classList.add('sel');obPers=key;$('persNext').disabled=false;
+      d.classList.add('sel');obPers=key;
+      openVoicePick(key);   /* the voice IS the final choice */
     });
     pg.appendChild(d);
   }
+  $('persNext').style.display='none';   /* replaced by the voice popup's Choose */
+}
+
+/* ---------- choose their voice: previewed LIVE before committing ---------- */
+const VOICE_CHOICES={
+  cute:     [{g:'f',nm:'Soft & Sweet'},   {g:'m',nm:'Warm & Friendly'}],
+  funny:    [{g:'f',nm:'Bubbly & Bright'},{g:'m',nm:'Cheeky & Quick'}],
+  wise:     [{g:'f',nm:'Warm & Gentle'},  {g:'m',nm:'Deep & Calm'}],
+  energetic:[{g:'f',nm:'Lively & Sparkling'},{g:'m',nm:'Excitable & Wild'}]
+};
+function openVoicePick(pers){
+  const ch=VOICE_CHOICES[pers]||VOICE_CHOICES.cute;
+  const rows=ch.map((c,i)=>'<div class="rowCard" style="align-items:center">'+
+    '<div class="rowIc">'+(i?'🌿':'🌸')+'</div><div class="rowInfo"><div class="rowName">'+c.nm+'</div>'+
+    '<div class="rowSub">Tap ▶ to hear it</div></div>'+
+    '<button class="rowBtn vpHear" data-g="'+c.g+'" style="margin-right:6px">▶</button>'+
+    '<button class="rowBtn vpChoose" data-g="'+c.g+'">Choose</button></div>').join('');
+  showModalHTML('🎙️','Choose their voice',
+    '<div style="text-align:left">'+rows+
+    '<div class="rowSub" style="padding:8px 4px 0;text-align:center">This is the voice your plant keeps for life 💚</div></div>',
+    'Back');
+  $('mText').querySelectorAll('.vpHear').forEach(b=>b.addEventListener('click',()=>{
+    b.textContent='…';
+    playVoicePreview(pers,b.dataset.g).finally(()=>{b.textContent='▶';});
+  }));
+  $('mText').querySelectorAll('.vpChoose').forEach(b=>b.addEventListener('click',()=>{
+    obGender=b.dataset.g;SND.play('pop');closeModal();createPlantNow();
+  }));
+}
+async function playVoicePreview(pers,g){
+  try{
+    const r=await fetch(AI_ENDPOINT+'/voicepreview',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({pers,gender:g})});
+    const d=await r.json();
+    if(d&&d.ok&&d.audio){
+      if(typeof curAudio!=='undefined'&&curAudio){try{curAudio.pause();}catch(e){}}
+      const a=new Audio('data:'+(d.mime||'audio/wav')+';base64,'+d.audio);
+      curAudio=a;await a.play().catch(()=>{});
+    } else toast(d&&d.msg?d.msg:'Could not load the preview — check internet');
+  }catch(e){toast('Could not load the preview — check internet');}
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
 
@@ -8745,11 +8816,12 @@ $('startBtn').addEventListener('click',()=>{
   if(G){enterHome();
     if(window._pendRecap){window._pendRecap=0;setTimeout(()=>showRecap(G._away),350);}
     return;}
-  show('seedScr');
+  /* no gender question: creation is name -> personality -> VOICE (previewed live) */
+  renderNameChips();show('nameScr');setTimeout(()=>$('nameInput').focus(),150);
 });
 $('seedNext').addEventListener('click',()=>{SND.play('pop');renderNameChips();show('nameScr');setTimeout(()=>$('nameInput').focus(),150);});
 $('nameNext').addEventListener('click',()=>{SND.play('pop');show('persScr');});
-$('persNext').addEventListener('click',()=>{
+function createPlantNow(){
   G=freshState(obSeed||'leaf',$('nameInput').value.trim().slice(0,14)||'Greeny',obPers||'cute');
   G.gender=obGender;
   applyLegacy(G);
@@ -8758,7 +8830,8 @@ $('persNext').addEventListener('click',()=>{
   save();SND.play('evolve');
   enterHome();
   setTimeout(()=>startFtue(),500);
-});
+}
+$('persNext').addEventListener('click',createPlantNow);   /* hidden fallback */
 
 /* TEST ONLY — evolution gallery (dev panel) — delete before release */
 function openGallery(){
