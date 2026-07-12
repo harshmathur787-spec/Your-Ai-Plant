@@ -80,6 +80,8 @@ input{font-family:inherit}
 .chip{background:var(--card2);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;
   color:var(--ink2);transition:transform .1s}
 .chip:active{transform:scale(.93)}
+.chip.sel{background:linear-gradient(180deg,#9ed67a,#6cae49);color:#fff;
+  box-shadow:inset 0 0 0 2px #4c8a2f,0 2px 6px rgba(76,138,47,.35);transform:scale(1.05)}
 .persGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .persCard{background:var(--card2);border:3px solid transparent;border-radius:var(--r-md);
   padding:12px;transition:border-color .15s}
@@ -364,7 +366,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v14.27</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.31</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -380,6 +382,15 @@ input{font-family:inherit}
 </div>
 
 <!-- NAME -->
+<div class="screen bgGarden" id="ageScr">
+  <div class="obCard">
+    <div class="obTitle">One quick thing 🎂</div>
+    <div class="obSub">What year were you born? This sets up the right experience for you.</div>
+    <select class="nameInput" id="byearSel" style="width:100%"></select>
+    <button class="cta" id="ageNext" style="margin-top:14px">Continue</button>
+  </div>
+</div>
+
 <div class="screen bgGarden" id="nameScr">
   <div class="stepTag">Step 1 of 3</div>
   <div class="obCard">
@@ -1519,6 +1530,7 @@ let nextReqAt=0;
 function tickRequests(t){
   if(!G||G.dead)return;
   const now=Date.now();
+  if(!window._stChk||t-window._stChk>8000){window._stChk=t;checkStage();}
   if(G.stageIdx===0&&!window._evoHype&&ageDays()>=0.0028){
     window._evoHype=1;
     queueBubble('I feel... something happening inside me...!');
@@ -1534,7 +1546,18 @@ function tickRequests(t){
   if(!nextReqAt)nextReqAt=t+rand(50000,150000);
   if(t>nextReqAt){
     nextReqAt=t+rand(14*60000,30*60000);
-    const k=choice(Object.keys(REQ_META));
+    /* PERCEPTIVE requests: only ask for what is genuinely low — a plant at
+       95% water begging "I'm thirsty!" broke the illusion (and voiced it too).
+       Physical needs qualify under 55, pets under 70; chat is always social.
+       Usually asks for the NEEDIEST thing — it feels like it knows itself. */
+    const pool=Object.keys(REQ_META).filter(k=>{
+      if(k==='water'||k==='sun'||k==='food')return (G.needs[k]||0)<55;
+      if(k==='pet')return (G.needs.love||0)<70;
+      return true;   /* chat */
+    });
+    if(!pool.length){nextReqAt=t+rand(6*60000,10*60000);return;}
+    pool.sort((a,b)=>((G.needs[a]??60)-(G.needs[b]??60)));
+    const k=Math.random()<.7?pool[0]:choice(pool);
     G.req={k,until:now+12*60000};
     SND.play('msg');queueBubble(REQ_META[k].txt);save();
     if(k==='water')speakLine('thirsty');
@@ -1731,7 +1754,7 @@ function showRecap(a){
   return true;
 }
 const FTUE=[
-  {ic:'💚',ti:'\u201cIs that... you?\u201d',tx:'\u201cHi! I\u2019m {n}! I\u2019ve been waiting so long to meet you. Stay with me a little?\u201d',cta:'Hi, {n}! 💚'},
+  {ic:'🌱',ti:'\u201c...you came.\u201d',tx:'\u201cHi... I\u2019m {n}! I\u2019ve been dreaming about the person who would find me. It\u2019s you, isn\u2019t it? Stay with me a little \u2014 I have so much to show you.\u201d',cta:'It\u2019s me, {n} 💚'},
   {ic:'💧',ti:'\u201cI get thirsty...\u201d',tx:'\u201cThose bars below? That\u2019s how I\u2019m feeling inside. When one gets low, tap the big buttons to take care of me!\u201d',cta:'I\u2019ve got you',hi:'dock'},
   {ic:'🫳',ti:'\u201cPet me!\u201d',tx:'\u201cTap me any time \u2014 I love it! Every little pet makes our bond stronger.\u201d',cta:'Aww',hi:'plant'},
   {ic:'🎮',ti:'\u201cWhen supplies run out...\u201d',tx:'\u201c...win quick mini-games to refill them and earn coins for treats!\u201d',cta:'Nice',hi:'games'},
@@ -1746,7 +1769,8 @@ function showFtue(){
   document.getElementById('ftueEmoji').textContent=st.ic;
   document.getElementById('ftueTitle').textContent=st.ti.replace(/{n}/g,nm);
   document.getElementById('ftueText').textContent=st.tx.replace(/{n}/g,nm);
-  document.getElementById('ftueBtn').textContent=st.cta+'  ('+(ftueI+1)+'/'+FTUE.length+')';
+  document.getElementById('ftueBtn').textContent=st.cta.replace(/{n}/g,nm)
+    +(ftueI===0?'':'  ('+(ftueI+1)+'/'+FTUE.length+')');
   document.getElementById('ftueModal').classList.add('on');
   const hl=document.getElementById('ftueHi');
   const map={dock:[.5,.90,.62],plant:[.5,.52,.5],games:[.3,.965,.34],chat:[.9,.965,.34]};
@@ -6520,6 +6544,7 @@ function refreshChatTag(){
 }
 let chatBusy=false;
 async function sendChat(){
+  if(KID()){toast('💬 Chat is off for younger players');return;}
   if(chatBusy)return;
   if(G.dead){pushMsg('…','plant');showDeath();return;}
   const inp=$('chatInput'),msg=inp.value.trim();
@@ -8312,6 +8337,7 @@ async function playVoiceJson(jj){
 let _lineAt=0,_lineN={};
 async function speakLine(kind){
   try{
+    if(KID())return;   /* kid-safe: no name/device data leaves the phone */
     if(!CLOUD_VOICE||!AI_ENDPOINT||!G||G.dead)return;
     if(typeof talking!=='undefined'&&talking)return;
     const now=Date.now();
@@ -8590,6 +8616,7 @@ function drawShelterBtn(t){
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
 function drawVoiceBtn(t){
+  if(KID()){voiceBtnPos={x:-999,y:-999,r:0};return;}
   const r=25,x=W-46,y=H*.56;
   voiceBtnPos={x,y,r:r+12};
   if(vState==='listen'){
@@ -8922,9 +8949,9 @@ function openVoicePick(pers){
     '<div style="text-align:left">'+rows+
     '<div class="rowSub" style="padding:8px 4px 0;text-align:center">This is the voice your plant keeps for life 💚</div></div>',
     'Back');
+  ch.forEach(c=>prefetchPreview(pers,c.g));   /* warm the cache while they read */
   $('mText').querySelectorAll('.vpHear').forEach(b=>b.addEventListener('click',()=>{
-    b.textContent='…';
-    playVoicePreview(pers,b.dataset.g).finally(()=>{b.textContent='▶';});
+    playVoicePreview(pers,b.dataset.g,b);
   }));
   $('mText').querySelectorAll('.vpChoose').forEach(b=>b.addEventListener('click',()=>{
     obGender=b.dataset.g;SND.play('pop');closeModal();
@@ -8933,17 +8960,40 @@ function openVoicePick(pers){
     show('playerScr');setTimeout(()=>$('pNameInput').focus(),200);
   }));
 }
-async function playVoicePreview(pers,g){
+const _pvCache={};
+function prefetchPreview(pers,g){
+  const k=pers+':'+g;
+  if(_pvCache[k])return _pvCache[k];
+  _pvCache[k]=fetch(AI_ENDPOINT+'/voicepreview',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({pers,gender:g})})
+    .then(r=>r.json()).then(d=>(d&&d.ok&&d.audio)?d:null).catch(()=>null);
+  return _pvCache[k];
+}
+async function playVoicePreview(pers,g,btn){
+  let anim=null;
   try{
-    const r=await fetch(AI_ENDPOINT+'/voicepreview',{method:'POST',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({pers,gender:g})});
-    const d=await r.json();
-    if(d&&d.ok&&d.audio){
+    if(btn){btn.disabled=true;
+      const fr=['●∙∙','∙●∙','∙∙●'];let fi=0;btn.textContent=fr[0];
+      anim=setInterval(()=>{btn.textContent=fr[++fi%3];},240);}
+    const d=await prefetchPreview(pers,g);
+    if(anim){clearInterval(anim);anim=null;}
+    if(d){
       if(typeof curAudio!=='undefined'&&curAudio){try{curAudio.pause();}catch(e){}}
       const a=new Audio('data:'+(d.mime||'audio/wav')+';base64,'+d.audio);
-      curAudio=a;await a.play().catch(()=>{});
-    } else toast(d&&d.msg?d.msg:'Could not load the preview — check internet');
-  }catch(e){toast('Could not load the preview — check internet');}
+      curAudio=a;
+      if(btn){btn.textContent='🔊';
+        a.onended=()=>{btn.textContent='▶';btn.disabled=false;};
+        a.onerror=()=>{btn.textContent='▶';btn.disabled=false;};}
+      await a.play().catch(()=>{if(btn){btn.textContent='▶';btn.disabled=false;}});
+    } else {
+      if(btn){btn.textContent='▶';btn.disabled=false;}
+      toast('Could not load the preview — check internet');
+    }
+  }catch(e){
+    if(anim)clearInterval(anim);
+    if(btn){btn.textContent='▶';btn.disabled=false;}
+    toast('Could not load the preview — check internet');
+  }
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
 
@@ -8952,7 +9002,26 @@ $('startBtn').addEventListener('click',()=>{
   if(G){enterHome();
     if(window._pendRecap){window._pendRecap=0;setTimeout(()=>showRecap(G._away),350);}
     return;}
-  /* no gender question: creation is name -> personality -> VOICE (previewed live) */
+  /* age first (AI features), then name -> personality -> VOICE -> you */
+  if(!localStorage.getItem('gm_byear')){
+    const sel=$('byearSel');
+    if(sel&&!sel.options.length){
+      const yNow=new Date().getFullYear();
+      for(let y=yNow-4;y>=yNow-90;y--){const o=document.createElement('option');o.value=y;o.textContent=y;sel.appendChild(o);}
+      sel.value=yNow-18;
+    }
+    show('ageScr');return;
+  }
+  renderNameChips();show('nameScr');setTimeout(()=>$('nameInput').focus(),150);
+});
+const KID=()=>localStorage.getItem('gm_kid')==='1';
+$('ageNext').addEventListener('click',()=>{
+  SND.ensure();SND.play('pop');
+  const y=parseInt($('byearSel').value,10)||2000;
+  const age=new Date().getFullYear()-y;
+  localStorage.setItem('gm_byear',String(y));
+  localStorage.setItem('gm_kid',age<13?'1':'0');
+  if(age<13)toast('💚 Chat & voice are off for younger players — the garden is all yours!');
   renderNameChips();show('nameScr');setTimeout(()=>$('nameInput').focus(),150);
 });
 $('seedNext').addEventListener('click',()=>{SND.play('pop');renderNameChips();show('nameScr');setTimeout(()=>$('nameInput').focus(),150);});
@@ -8975,7 +9044,8 @@ function createPlantNow(){
     if(G&&!G.bornSpoke&&G.stageIdx===0){
       G.bornSpoke=1;save();
       setAnim('bounce',1400);burst('spark',10);SND.play('sparkle');
-      speakLine('born');
+      if(KID())queueBubble('Hello! I\u2019m '+G.name+'! I\u2019ve been waiting for you 💚');
+      else speakLine('born');
     }
   },1800);
 }
@@ -9086,6 +9156,7 @@ async function aiPing(){
   }
 }
 function enterHome(){
+  if(KID()){const cb=document.querySelector('.dockBtn[data-act="chat"]');if(cb)cb.style.display='none';}
   show('home');resize();seedEnv();ensureQuests();
   setTimeout(aiPing,1200);
   if(G.dead){updateHUD();setTimeout(showDeath,500);return;}
