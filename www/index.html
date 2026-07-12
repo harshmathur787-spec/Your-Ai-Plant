@@ -364,7 +364,7 @@ input{font-family:inherit}
   <div class="tag">Grow. <b>Care.</b> Connect.<br>Watch your AI plant thrive with you!</div>
   <button class="bigBtn" id="startBtn">Start Growing 🌱</button>
   <div class="splashHint" id="saveHint"></div>
-  <div class="credit" id="verTag">Galaxy Master · v14.24</div>
+  <div class="credit" id="verTag">Galaxy Master · v14.27</div>
 </div>
 
 <!-- SEED SELECT -->
@@ -407,7 +407,7 @@ input{font-family:inherit}
     <div class="chips" id="plChips">
       <div class="chip" data-lang="hi">🇮🇳 हिन्दी</div>
       <div class="chip" data-lang="en">🇬🇧 English</div>
-      <div class="chip sel" data-lang="">🌐 Auto</div>
+      <div class="chip sel" data-lang="" id="plMore">🌐 Auto / More…</div>
     </div>
     <button class="cta" id="playerNext" style="margin-top:14px">Meet my plant! 🌱</button>
   </div>
@@ -746,7 +746,7 @@ const SEEDS={
 /* ---------- growth stages ---------- */
 const STAGES=[
   {key:'seed',   nm:'Seed',          minD:0,   minL:1,  sc:.0},
-  {key:'sprout', nm:'Tiny Sprout',   minD:.01, minL:1,  sc:.42},
+  {key:'sprout', nm:'Tiny Sprout',   minD:.004,minL:1,  sc:.42},   /* ~6 min: first evolution lands inside the first session */
   {key:'baby',   nm:'Baby Plant',    minD:.5,  minL:2,  sc:.58},
   {key:'young',  nm:'Young Plant',   minD:2.5, minL:3,  sc:.76},
   {key:'teen',   nm:'Teen Plant',    minD:6,   minL:5,  sc:.94},
@@ -1519,6 +1519,11 @@ let nextReqAt=0;
 function tickRequests(t){
   if(!G||G.dead)return;
   const now=Date.now();
+  if(G.stageIdx===0&&!window._evoHype&&ageDays()>=0.0028){
+    window._evoHype=1;
+    queueBubble('I feel... something happening inside me...!');
+    SND.play('msg');
+  }
   if(G.req){
     if(now>G.req.until){
       G.req=null;G.needs.love=clamp(G.needs.love-6,0,100);addRad(-2.5);
@@ -1726,12 +1731,12 @@ function showRecap(a){
   return true;
 }
 const FTUE=[
-  {ic:'💚',ti:'Meet {n}',tx:'This little one is yours to raise. Over the coming weeks {n} grows through nine beautiful forms \u2014 if you visit and care each day.',cta:'Say hello'},
-  {ic:'💧',ti:'Keep {n} thriving',tx:'The bars at the bottom are {n}\u2019s needs. Tap the big buttons below to fill them \u2014 each uses one supply.',cta:'Got it',hi:'dock'},
-  {ic:'🫳',ti:'Show some love',tx:'Tap {n} directly to pet it \u2014 free love and bonding, any time. A loved plant grows stronger.',cta:'Aww',hi:'plant'},
-  {ic:'🎮',ti:'Earn as you play',tx:'Supplies run low fast. Win quick mini-games to refill them and earn coins.',cta:'Nice',hi:'games'},
-  {ic:'💬',ti:'{n} really talks',tx:'Tap Chat to talk with {n} \u2014 type or speak, any language. It remembers you and has real feelings. Try it!',cta:'Amazing',hi:'chat'},
-  {ic:'🌸',ti:'You\u2019re ready!',tx:'Visit daily and watch {n} bloom. Your journey to the Eternal World Tree starts now \u2014 have fun!',cta:'Start growing 🌱'}
+  {ic:'💚',ti:'\u201cIs that... you?\u201d',tx:'\u201cHi! I\u2019m {n}! I\u2019ve been waiting so long to meet you. Stay with me a little?\u201d',cta:'Hi, {n}! 💚'},
+  {ic:'💧',ti:'\u201cI get thirsty...\u201d',tx:'\u201cThose bars below? That\u2019s how I\u2019m feeling inside. When one gets low, tap the big buttons to take care of me!\u201d',cta:'I\u2019ve got you',hi:'dock'},
+  {ic:'🫳',ti:'\u201cPet me!\u201d',tx:'\u201cTap me any time \u2014 I love it! Every little pet makes our bond stronger.\u201d',cta:'Aww',hi:'plant'},
+  {ic:'🎮',ti:'\u201cWhen supplies run out...\u201d',tx:'\u201c...win quick mini-games to refill them and earn coins for treats!\u201d',cta:'Nice',hi:'games'},
+  {ic:'💬',ti:'\u201cAnd I can really talk!\u201d',tx:'\u201cTap Chat and tell me anything \u2014 type or speak, any language. I\u2019ll remember it all. Forever.\u201d',cta:'Amazing',hi:'chat'},
+  {ic:'🌸',ti:'\u201cGrow with me?\u201d',tx:'\u201cVisit me every day and I\u2019ll keep growing \u2014 all the way to the Eternal World Tree. Something special happens SOON... stay close!\u201d',cta:'Let\u2019s grow 🌱'}
 ];
 let ftueI=0;
 function startFtue(){ftueI=0;showFtue();}
@@ -2122,6 +2127,7 @@ function checkStage(force){
     shake=7;
     showModal('🌟','✨ EVOLUTION! ✨',G.name+' grew into a '+st.nm+'!\nBigger, stronger, and more alive than ever.','Amazing!');
     setTimeout(()=>speakLine('evolve'),1200);
+    if(st.key==='sprout')setTimeout(()=>speakLine('see_tomorrow'),11000);
     queueChat(chooseLine('evolve'));
     checkAch();save();
   } else G.stageIdx=Math.max(G.stageIdx,ni);
@@ -8319,7 +8325,7 @@ async function speakLine(kind){
     const r=await fetch(AI_ENDPOINT+'/voiceline',{method:'POST',
       headers:{'Content-Type':'application/json','x-device-id':deviceId()},
       body:JSON.stringify({kind,pers:G.pers,gender:G.gender||'f',stage:G.stageIdx||0,
-        lang:(G.mem&&G.mem.lang)||'',
+        plant:G.name||'',lang:(G.mem&&G.mem.lang)||'',
         name:(G.mem&&G.mem.playerName)||'',food:(G.mem&&G.mem.favFood)||'',
         stageName:(STAGES[G.stageIdx]&&STAGES[G.stageIdx].nm)||''})});
     const jj=await r.json();
@@ -8879,6 +8885,22 @@ function buildOnboarding(){
   $('persNext').style.display='none';   /* replaced by the voice popup's Choose */
 }
 
+/* the NAME is the strongest identity signal: a plant called Leo should not
+   accidentally end up with a girl's voice. Curated common names only —
+   guessing on arbitrary names would be worse than staying neutral. */
+const NAME_GENDER={
+  m:['leo','max','bud','rocky','bruno','simba','charlie','jack','tom','king','tiger',
+     'raj','rahul','arjun','veer','dev','krish','aryan','om','shiv','karan','monty','sheru','moti'],
+  f:['luna','lily','rosie','daisy','ivy','pearl','blossom','bella','mia','zoe','zoya',
+     'priya','meena','rani','pari','siya','riya','diya','anaya','gudiya','chutki','mithu']
+};
+function inferNameGender(nm){
+  const n=String(nm||'').trim().toLowerCase();
+  if(NAME_GENDER.m.indexOf(n)>=0)return 'm';
+  if(NAME_GENDER.f.indexOf(n)>=0)return 'f';
+  return '';
+}
+
 /* ---------- choose their voice: previewed LIVE before committing ---------- */
 const VOICE_CHOICES={
   cute:     [{g:'f',nm:'Soft & Sweet'},   {g:'m',nm:'Warm & Friendly'}],
@@ -8887,10 +8909,13 @@ const VOICE_CHOICES={
   energetic:[{g:'f',nm:'Lively & Sparkling'},{g:'m',nm:'Excitable & Wild'}]
 };
 function openVoicePick(pers){
-  const ch=VOICE_CHOICES[pers]||VOICE_CHOICES.cute;
+  let ch=(VOICE_CHOICES[pers]||VOICE_CHOICES.cute).slice();
+  const plantNm=$('nameInput').value.trim()||'';
+  const ng=inferNameGender(plantNm);
+  if(ng)ch.sort((a,b)=>(a.g===ng?-1:1)-(b.g===ng?-1:1));   /* matching voice first */
   const rows=ch.map((c,i)=>'<div class="rowCard" style="align-items:center">'+
     '<div class="rowIc">'+(i?'🌿':'🌸')+'</div><div class="rowInfo"><div class="rowName">'+c.nm+'</div>'+
-    '<div class="rowSub">Tap ▶ to hear it</div></div>'+
+    '<div class="rowSub">'+(ng&&c.g===ng?'✨ Matches '+plantNm:'Tap ▶ to hear it')+'</div></div>'+
     '<button class="rowBtn vpHear" data-g="'+c.g+'" style="margin-right:6px">▶</button>'+
     '<button class="rowBtn vpChoose" data-g="'+c.g+'">Choose</button></div>').join('');
   showModalHTML('🎙️','Choose their voice',
@@ -8944,6 +8969,15 @@ function createPlantNow(){
   save();SND.play('evolve');
   enterHome();
   setTimeout(()=>startFtue(),500);
+  /* first words: a heartbeat after the tutorial card appears, the seed
+     wiggles and SPEAKS — your name, your language. The imprint moment. */
+  setTimeout(()=>{
+    if(G&&!G.bornSpoke&&G.stageIdx===0){
+      G.bornSpoke=1;save();
+      setAnim('bounce',1400);burst('spark',10);SND.play('sparkle');
+      speakLine('born');
+    }
+  },1800);
 }
 $('persNext').addEventListener('click',createPlantNow);   /* hidden fallback */
 document.querySelectorAll('#pgChips .chip').forEach(c=>c.addEventListener('click',()=>{
@@ -8951,10 +8985,34 @@ document.querySelectorAll('#pgChips .chip').forEach(c=>c.addEventListener('click
   document.querySelectorAll('#pgChips .chip').forEach(x=>x.classList.remove('sel'));
   c.classList.add('sel');obPlayerGender=c.dataset.pg||'';
 }));
+/* the plant can speak-first in 20 languages; the two big ones get chips,
+   the rest live behind More… (translations are generated + cached server-side) */
+const WORLD_LANGS=[
+  {c:'',nm:'🌐 Auto (English lines)'},
+  {c:'bn',nm:'বাংলা'},{c:'pa',nm:'ਪੰਜਾਬੀ'},{c:'gu',nm:'ગુજરાતી'},{c:'or',nm:'ଓଡ଼ିଆ'},
+  {c:'ta',nm:'தமிழ்'},{c:'te',nm:'తెలుగు'},{c:'kn',nm:'ಕನ್ನಡ'},{c:'ml',nm:'മലയാളം'},
+  {c:'th',nm:'ไทย'},{c:'ar',nm:'العربية'},{c:'ru',nm:'Русский'},{c:'ko',nm:'한국어'},
+  {c:'ja',nm:'日本語'},{c:'zh',nm:'中文'},{c:'de',nm:'Deutsch'},{c:'es',nm:'Español'},
+  {c:'it',nm:'Italiano'},{c:'pt',nm:'Português'},{c:'fr',nm:'Français'}
+];
+function openLangPick(){
+  const rows=WORLD_LANGS.map(l=>'<button class="rowBtn wlPick" data-lang="'+l.c+'" '+
+    'style="display:block;width:100%;margin:5px 0;text-align:center">'+l.nm+'</button>').join('');
+  showModalHTML('🌐','Plant speaks…','<div style="max-height:46vh;overflow-y:auto">'+rows+'</div>','Back');
+  $('mText').querySelectorAll('.wlPick').forEach(b=>b.addEventListener('click',()=>{
+    obPlayerLang=b.dataset.lang||'';SND.play('pop');
+    document.querySelectorAll('#plChips .chip').forEach(x=>x.classList.remove('sel'));
+    const more=$('plMore');more.classList.add('sel');
+    more.textContent=obPlayerLang?('🌐 '+b.textContent.trim()):'🌐 Auto / More…';
+    closeModal();
+  }));
+}
 document.querySelectorAll('#plChips .chip').forEach(c=>c.addEventListener('click',()=>{
   SND.play('tap');
+  if(c.id==='plMore'){openLangPick();return;}
   document.querySelectorAll('#plChips .chip').forEach(x=>x.classList.remove('sel'));
   c.classList.add('sel');obPlayerLang=c.dataset.lang||'';
+  $('plMore').textContent='🌐 Auto / More…';
 }));
 $('playerNext').addEventListener('click',()=>{
   obPlayerName=$('pNameInput').value.trim().replace(/[<>\\]/g,'').slice(0,14);
