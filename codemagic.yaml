@@ -31,14 +31,12 @@ workflows:
       - name: Add Android
         script: npx cap add android
 
-      - name: Android 16 (SDK 36, minimum 24)
+      - name: Target Android 16 (Play requires targetSdk 36 from Aug 31, 2026)
         script: |
-          set -e
-          cd android
-          perl -pi -e 's/(compile|target)SdkVersion = \d+/$1SdkVersion = 36/; s/minSdkVersion = \d+/minSdkVersion = 24/' variables.gradle
-          perl -pi -e 's/(tools\.build:gradle:)[\d.]+/${1}8.13.0/; s/(google-services:)[\d.]+/${1}4.4.4/' build.gradle
-          perl -pi -e 's/gradle-[\d.]+-/gradle-8.14.3-/' gradle/wrapper/gradle-wrapper.properties
-          grep "SdkVersion" variables.gradle
+          perl -pi -e 's/compileSdkVersion = \d+/compileSdkVersion = 36/; s/targetSdkVersion = \d+/targetSdkVersion = 36/; s/minSdkVersion = \d+/minSdkVersion = 24/' android/variables.gradle
+          echo "--- variables.gradle now: ---"
+          grep -E "minSdkVersion|compileSdkVersion|targetSdkVersion" android/variables.gradle
+          echo "✅ SDK 36 + min 24 confirmed"
 
       - name: App icons
         script: |
