@@ -1,0 +1,18 @@
+{
+  "name": "your-ai-plant",
+  "version": "1.0.0",
+  "description": "Your AI Plant - by Galaxy Master",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "7.4.4",
+    "@capacitor/cli": "7.4.4",
+    "@capacitor/core": "7.4.4",
+    "@capacitor/local-notifications": "7.0.7",
+    "@capacitor/push-notifications": "7.0.7",
+    "@capacitor-community/speech-recognition": "7.0.1",
+    "@revenuecat/purchases-capacitor": "11.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5"
+  }
+}
